@@ -1,5 +1,5 @@
-const CACHE = 'wolf-guide-v2';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'wolf-guide-v4';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './vendor/pdf-lib.min.js', './vendor/html2canvas.min.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

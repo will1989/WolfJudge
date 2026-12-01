@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0f1117">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,37 +13,63 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+@layer reset,base,theme,components,world,utilities;
+@layer reset{*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}}
+@layer theme{
 :root{
-  --bg:#0f1117;--bg2:#161a24;--card:#1a1f2b;--card2:#212836;
-  --text:#e8ecf3;--sub:#9aa6b8;--line:#2a3142;
-  --good:#3b82f6;--civ:#22c55e;--wolf:#ef4444;--third:#a855f7;
-  --accent:#a78bfa;--gold:#fbbf24;
+  color-scheme:light dark;
+  --bg:oklch(.155 .012 262);--bg2:oklch(.185 .014 262);--card:oklch(.215 .016 262);--card2:oklch(.26 .018 262);
+  --text:oklch(.955 .008 262);--sub:oklch(.73 .016 262);--text-3:oklch(.57 .02 262);--line:oklch(.30 .016 262);--line-2:oklch(.40 .02 262);
+  --good:oklch(.72 .12 240);--civ:oklch(.74 .15 158);--wolf:oklch(.66 .20 26);--third:oklch(.68 .15 322);--gold:oklch(.83 .14 88);
+  --accent:oklch(.70 .135 268);--on-accent:oklch(.18 .02 268);
+  --motion-fast:120ms;--motion-normal:200ms;--motion-sheet:280ms;
+  --motion-out:cubic-bezier(.2,0,0,1);
+  --motion-move:cubic-bezier(.32,.72,0,1);
+  --press:.97;--nudge:4px;--sheet-shift:min(28px,6vh);
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-6:24px;--s-8:32px;
 }
-html,body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6}
-body{padding-bottom:78px;max-width:760px;margin:0 auto;-webkit-text-size-adjust:100%}
-header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#161a24 0%,rgba(15,17,23,.92) 100%);backdrop-filter:blur(8px);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
-header h1{font-size:19px;font-weight:700;letter-spacing:.5px}
-header h1 .wolf{color:var(--accent)}
-header p{font-size:12px;color:var(--sub);margin-top:2px}
+@media(prefers-color-scheme:light){:root{--bg:oklch(.984 .003 262);--bg2:oklch(.965 .005 262);--card:#fff;--card2:oklch(.945 .006 262);--text:oklch(.24 .02 265);--sub:oklch(.47 .02 265);--text-3:oklch(.60 .02 265);--line:oklch(.895 .006 262);--line-2:oklch(.80 .01 262);--accent:oklch(.53 .16 268);--on-accent:#fff}}
+@supports not (color:oklch(0 0 0)){:root{--bg:#0f1117;--bg2:#161a24;--card:#1a1f2b;--card2:#212836;--text:#e8ecf3;--sub:#9aa6b8;--line:#2a3142;--accent:#8b7cf6;--on-accent:#0b0d12}}
+}
+@layer base{
+html,body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.55;letter-spacing:0}
+html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom));scroll-behavior:smooth;overflow-wrap:break-word}
+.app-shell{display:grid;grid-template-columns:minmax(0,1fr);min-height:100dvh}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{padding-bottom:calc(58px + env(safe-area-inset-bottom));max-width:none;margin:0;min-width:0;-webkit-text-size-adjust:100%}
+main{width:min(100%,720px);margin-inline:auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+@media(prefers-color-scheme:light){:root{--shadow-elevated:0 1px 2px rgb(15 23 42/.06),0 8px 24px rgb(15 23 42/.05)}}
+@media(prefers-color-scheme:dark){:root{--shadow-elevated:0 1px 2px rgb(0 0 0/.3),0 8px 24px rgb(0 0 0/.18)}}
+@media(forced-colors:active){:root{--bg:Canvas;--bg2:Canvas;--card:Canvas;--card2:Canvas;--text:CanvasText;--sub:CanvasText;--text-3:CanvasText;--line:CanvasText;--line-2:CanvasText;--accent:Highlight;--on-accent:HighlightText;--shadow-elevated:none}.search,select,.btn,.card,.bcard,.acc,.term-card,#boardModal .bmodal{border:1px solid CanvasText}.search{background-image:none;padding-left:12px}select{background-image:none;appearance:auto!important;padding-right:12px!important}.chip.on,.seg button.on,nav button.on{outline:1px solid Highlight}.ic{stroke:CanvasText}.bcard:hover{transform:none}.btn:hover:not(:disabled){filter:none}.card,.bcard,.acc,.term-card{box-shadow:none!important}}
+h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
+header{position:sticky;top:0;z-index:20;background:color-mix(in oklab,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(12px);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;font-weight:600;letter-spacing:-.01em}h1 .wolf{display:none}header p{font-size:12px;color:var(--sub);margin-top:2px}
 main{padding:14px 12px}
-.section{display:none;animation:fade .25s ease}
-.section.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-
-.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:15px;outline:none}
-.search:focus{border-color:var(--accent)}
+}
+@layer components{
+.section{display:none}.section.active{display:block}
+@keyframes rise-in{from{opacity:0}to{opacity:1}}
+@keyframes bump{from{opacity:.65}to{opacity:1}}
+@keyframes step-forward{from{opacity:0;transform:translateX(min(12px,1vw))}to{opacity:1;transform:none}}
+@keyframes step-backward{from{opacity:0;transform:translateX(max(-12px,-1vw))}to{opacity:1;transform:none}}
+@keyframes ring-once{from{opacity:.4}to{opacity:1}}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:no-preference){.section.active{animation:rise-in var(--motion-fast) var(--motion-out) both}}
+@media(prefers-reduced-motion: reduce){:root{--motion-fast:0ms;--motion-normal:0ms;--motion-sheet:0s;--nudge:0px;--sheet-shift:0px;--press:1}.rise-in,.bump,.section.active,.timer-display.ring,.btn[aria-busy="true"]::after{animation:none!important}:where(button,.chip,.go,.bchip,.schist-chip,.schist-clear,.bcard,.bmodal,dialog.overlay,dialog.bmask,dialog.overlay::backdrop,dialog.bmask::backdrop){transition-duration:0s!important}.btn:hover:not(:disabled){filter:none}.bcard:hover{transform:none}}
+.search{width:100%;padding:11px 14px 11px 38px;border-radius:var(--r-md);border:1px solid var(--line);background-color:var(--bg2);background-image:var(--icon-search);background-repeat:no-repeat;background-position:12px center;background-size:18px;color:var(--text);font-size:15px;outline:none}
+.search-field{position:relative}
 .schist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}
 .schist-label{font-size:12px;color:var(--sub)}
-.schist-chip{font-size:12px;padding:3px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg2);color:var(--text);cursor:pointer;user-select:none;transition:transform .08s}
-.schist-chip:active{transform:scale(.95)}
+.schist-chip{font-size:12px;padding:3px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg2);color:var(--text);cursor:pointer;user-select:none}
 .schist-clear{font-size:12px;color:var(--accent);cursor:pointer;margin-left:2px;user-select:none}
 .schist-empty{font-size:12px;color:var(--sub);margin:8px 0 2px}
 .search:focus{border-color:var(--accent)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none;flex-wrap:wrap}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;padding:7px 14px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);color:var(--sub);font-size:13px;white-space:nowrap}
-.chip.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:400;text-shadow:.25px 0 currentColor}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .card h3{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -64,7 +92,6 @@ main{padding:14px 12px}
 .bcard .cfg{font-size:11.5px;color:var(--sub);line-height:1.5}
 .bcard .go{margin-top:8px;display:inline-block;font-size:12px;color:var(--accent);font-weight:600}
 .bdetail{display:none}
-.bdetail.show{display:block}
 .bdetail .order{background:var(--bg2);border-radius:10px;padding:10px;margin-top:10px;font-size:13px;line-height:1.9}
 .bdetail .order .step{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;margin:3px 4px 3px 0}
 .order-title{font-size:13px;color:var(--accent);font-weight:600;margin-top:6px}
@@ -74,6 +101,7 @@ main{padding:14px 12px}
 .seg button.on{background:var(--accent);color:#fff}
 
 .jrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.jlabel{font-size:12px;color:var(--sub);white-space:nowrap}
 .jrow select{flex:1;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:14px}
 .btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:600;width:100%;cursor:pointer}
 .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line)}
@@ -99,8 +127,6 @@ main{padding:14px 12px}
 .term-card .df b{color:var(--gold)}
 
 .timer-display{font-size:52px;font-weight:700;text-align:center;letter-spacing:2px;margin:8px 0;font-variant-numeric:tabular-nums}
-.timer-display.ring{color:var(--wolf);animation:flash .5s steps(2) infinite}
-@keyframes flash{50%{opacity:.25}}
 .timer-presets,.timer-ctrl{display:flex;gap:8px;margin-top:8px}
 .timer-presets button,.timer-ctrl button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:14px}
 .timer-ctrl #tStart{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -124,7 +150,6 @@ main{padding:14px 12px}
 .installed-tip.show{opacity:1}
 
 .overlay{position:fixed;inset:0;z-index:50;background:#0b0d12;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom)}
-.overlay.hidden{display:none}
 .step-head{display:flex;justify-content:space-between;align-items:center;padding:16px 4px;font-size:14px;color:var(--sub)}
 .step-head .rn{color:var(--accent);font-weight:700;font-size:16px}
 .step-body{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px}
@@ -142,12 +167,9 @@ section.empty{text-align:center;color:var(--sub);padding:40px 20px;font-size:14p
 
 /* 板子详情弹层 */
 .bchip{display:inline-block;background:var(--accent);color:#fff;font-size:12px;padding:2px 10px;border-radius:20px;margin:3px 5px 3px 0;cursor:pointer}
-.bchip:active{transform:scale(.95)}
 .btxt{display:inline-block;font-size:13px;color:var(--sub);margin:3px 4px 3px 0}
 .bmask{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;padding:0}
-.bmask.hidden{display:none}
-.bmodal{background:var(--bg);width:100%;max-width:760px;max-height:88vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;overflow:hidden;border:1px solid var(--line);border-bottom:none;animation:slideup .25s ease}
-@keyframes slideup{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.bmodal{background:var(--bg);width:100%;max-width:760px;max-height:88vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;overflow:hidden;border:1px solid var(--line);border-bottom:none}
 @media(min-width:680px){.bmask{align-items:center;padding:20px}.bmodal{border-radius:18px;border-bottom:1px solid var(--line)}}
 .bhead{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
 .bhead .bt{font-size:19px;font-weight:700}
@@ -172,37 +194,196 @@ section.empty{text-align:center;color:var(--sub);padding:40px 20px;font-size:14p
 .step{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;margin:3px 4px 3px 0;font-size:13px}
 .bdetail .order{display:flex;flex-wrap:wrap;gap:6px}
 
+/* ============ 统一交互与状态动效 ============ */
+[hidden]{display:none!important}
+:where(button,input,select,textarea,[role="button"]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.search:focus{outline:2px solid var(--accent);outline-offset:2px}
+:where(button,.chip,.go,.bchip,.schist-chip,.schist-clear){cursor:pointer;transition:transform var(--motion-fast) var(--motion-out),background-color var(--motion-fast) var(--motion-out),color var(--motion-fast) var(--motion-out),border-color var(--motion-fast) var(--motion-out),opacity var(--motion-fast) var(--motion-out)}
+:where(button,.chip,.go,.bchip,.schist-chip,.schist-clear):active:not(:disabled){transform:scale(var(--press))}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.chip,.go,.bchip,.schist-chip,.schist-clear{appearance:none;font:inherit;text-align:left}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;background:var(--bg2);border:1px solid var(--line);color:var(--sub);border-radius:20px;padding:7px 14px;white-space:nowrap}
+.chip.on,.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:400;text-shadow:.25px 0 currentColor}
+.schist-empty{display:block}
+.seg button.on,.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.timer-presets button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.btn,.step-controls #nextStep,.bchip,.blab,.timer-ctrl #tStart{color:var(--on-accent)}
+.bcard .go{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--accent);font-weight:600}
+.bchip{display:inline-flex;align-items:center;min-height:44px;background:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:2px 12px}
+.schist-chip{display:inline-flex;align-items:center;min-height:44px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--text)}
+.schist-clear{background:none;border:0;padding:0 6px;color:var(--accent);min-height:44px}
+.acc .hd{width:100%;background:none;border:0;color:var(--text);font:inherit;text-align:left}
+.acc .bd,.bdetail{display:none;opacity:0;translate:0 -4px;transition:display var(--motion-normal),opacity var(--motion-normal) var(--motion-out),translate var(--motion-normal) var(--motion-out);transition-behavior:allow-discrete}
+.acc.open .bd,.bdetail.show{display:block;opacity:1;translate:0}
+@starting-style{.acc.open .bd,.bdetail.show{opacity:0;translate:0 -4px}}
+#simResult:not([hidden]){animation:rise-in var(--motion-normal) var(--motion-out) both}
+#roleList .card,#termList .term-card{text-wrap:pretty}
+#roleList .card h3,#termList h3,.cheat h2,.card h3{text-wrap:balance}
+#roleList.rise-in,#termList.rise-in,#customPreview.rise-in,#orderBox.rise-in,#simResult.rise-in{animation:rise-in var(--motion-normal) var(--motion-out) both}
+.step-forward{animation:step-forward var(--motion-normal) var(--motion-out) both}
+.step-backward{animation:step-backward var(--motion-normal) var(--motion-out) both}
+nav button{min-width:0;flex:1 1 0;white-space:nowrap;min-height:48px}
+nav button.on .ic.pop{animation:press-pop var(--motion-fast) var(--motion-out) both}
+:where(.jnight button,.sim-counts .row .v button,.bx,.timer-presets button,.timer-ctrl button){min-width:44px;min-height:44px}
+.jnight button,.sim-counts .row .v button{width:44px;height:44px}
+.step-body .big{white-space:pre-line}
+#stepProgress{width:calc(100% - 8px);height:4px;margin:0 4px 8px;border:0;border-radius:999px;background:var(--card2);accent-color:var(--accent)}
+.timer-display.ring{color:var(--wolf);animation:ring-once var(--motion-sheet) var(--motion-out) 1}
+.timer-display[aria-live="off"]{font-variant-numeric:tabular-nums}
+.verdict.third{background:rgba(168,85,247,.15);color:var(--third)}
+.btn[aria-busy="true"]::after{content:"";display:inline-block;width:14px;height:14px;margin-left:7px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;vertical-align:-2px;animation:spin 900ms linear infinite}
+
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+dialog.overlay,dialog.bmask{position:fixed;inset:0;margin:0;border:0;max-width:none;max-height:none;width:100%;height:100dvh;opacity:0;overflow:hidden;transition:opacity var(--motion-sheet) var(--motion-out)}
+dialog.overlay:not([open]),dialog.bmask:not([open]){display:none!important;opacity:0}
+dialog.overlay[open]{display:flex;flex-direction:column;background:var(--bg);color:var(--text);padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);opacity:1}
+dialog.bmask[open]{display:flex;align-items:flex-end;justify-content:center;background:transparent;opacity:1}
+dialog.overlay.closing,dialog.bmask.closing{opacity:0}
+dialog.overlay::backdrop,dialog.bmask::backdrop{background:rgba(0,0,0,0);transition:background-color var(--motion-sheet) var(--motion-out)}
+dialog.overlay[open]::backdrop,dialog.bmask[open]::backdrop{background:rgba(0,0,0,.62)}
+.bmodal{animation:none;transform:translateY(0);transition:transform var(--motion-sheet) var(--motion-move);max-height:88dvh}
+dialog.bmask.closing .bmodal{transform:translateY(var(--sheet-shift))}
+@starting-style{dialog.overlay[open],dialog.bmask[open]{opacity:0}dialog.bmask[open] .bmodal{transform:translateY(var(--sheet-shift))}}
+
+.feedback{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;z-index:40;pointer-events:none;max-width:calc(100% - 24px)}
+#status,#undo{pointer-events:auto;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:20px;font-size:12px;padding:8px 14px;box-shadow:0 4px 16px rgba(0,0,0,.18);opacity:0;transition:opacity var(--motion-normal) var(--motion-out)}
+#status.show,#undo:not([hidden]){opacity:1;pointer-events:auto}
+#status:empty{display:none}
+#undo{color:var(--accent);font-weight:600;white-space:nowrap}
+.installed-tip{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--accent);font:inherit;cursor:pointer;bottom:calc(126px + env(safe-area-inset-bottom));z-index:40;pointer-events:none}
+.installed-tip.show{pointer-events:auto}
+}
+@layer world{
+:root{
+  --icon-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a8' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E");
+  --icon-caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a8' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --icon-book:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z'/%3E%3C/svg%3E");
+}
+.icon-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{width:1.25em;height:1.25em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.bdetail{max-width:100%;overflow:hidden}
+.rail-brand{display:none}
+.railMeta{display:none}
+.section-intro{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md);background:color-mix(in oklab,var(--card) 78%,transparent);color:var(--sub);font-size:12px}
+.section-intro b{color:var(--text);font-size:13px;font-weight:600}
+.pagehint{display:block}
+.search-field{display:block}
+.search{padding-left:38px;background-image:var(--icon-search)}
+select{appearance:none!important;min-height:44px;padding:0 36px 0 12px!important;border-radius:var(--r-md)!important;background:var(--card2) var(--icon-caret) no-repeat right 10px center / 16px!important}
+.card,.bcard,.acc,.term-card{border-radius:var(--r-lg)!important;box-shadow:var(--shadow-elevated)}
+.card:focus-within{border-color:var(--line-2)}
+.btn{height:44px;border-radius:var(--r-md)!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.12)}
+.btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.ghost{border-color:color-mix(in oklab,var(--accent) 45%,transparent)}
+.btn:hover:not(:disabled){filter:brightness(1.05)}
+.chip.on,.chip[aria-pressed="true"]{background:color-mix(in oklab,var(--accent) 16%,transparent)!important;border-color:color-mix(in oklab,var(--accent) 45%,transparent)!important;color:var(--accent)!important;text-shadow:none!important}
+.seg button.on,.seg button[aria-pressed="true"]{background:color-mix(in oklab,var(--accent) 16%,transparent)!important;color:var(--accent)!important}
+.timer-presets button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.timer-display,.sim-counts .v,#nightNum{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer-display{font-size:clamp(46px,13vw,68px);font-weight:600}
+.sim-counts .row{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sim-counts .v{min-width:96px;justify-content:flex-end;font-size:20px;font-weight:600}
+.sim-counts .v button{width:36px;height:36px}
+nav button{position:relative;border-radius:var(--r-sm);font-size:11px}
+nav button.on::before{content:"";position:absolute;top:0;left:50%;translate:-50% 0;width:20px;height:2px;border-radius:0 0 2px 2px;background:var(--accent)}
+nav button .ic{display:block}
+.bcard{transition:border-color 160ms var(--motion-out),transform 160ms var(--motion-out)}
+.bcard:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.board-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.bhead{position:relative}
+.bhead::before{content:"";position:absolute;top:6px;left:50%;translate:-50% 0;width:36px;height:4px;border-radius:2px;background:var(--line-2)}
+.bti,.term-cat,.cheat h2{font-size:12px!important;font-weight:600!important;letter-spacing:.06em;color:var(--sub)!important}
+.cheat h2{margin:16px 0 8px!important}
+.cheat .item{border-left-color:var(--line-2);border-left-width:2px}
+.bx{font-size:0}
+.bx::before{content:"×";font-size:22px}
+.acc .hd .tg{font-size:0}.acc .hd .tg::after{content:"⌄";font-size:18px;display:inline-block;transition:transform var(--motion-fast) var(--motion-out)}.acc.open .hd .tg::after{transform:rotate(180deg)}
+.acc .bd,.bdetail{translate:none!important}
+@starting-style{.acc.open .bd,.bdetail.show{opacity:0}}
+#roleList.rise-in,#termList.rise-in,#customPreview.rise-in,#simResult.rise-in{animation:rise-in var(--motion-fast) var(--motion-out) both}
+#orderBox{contain:paint}
+.bump{animation:bump var(--motion-fast) var(--motion-out) both!important}
+.timer-display.ring{animation:ring-once var(--motion-sheet) var(--motion-out) 1!important}
+@media(min-width:1024px){
+  body{max-width:none;padding-bottom:0}
+  .app-shell{grid-template-columns:248px minmax(0,1fr)}
+  header{grid-column:2;height:56px;display:flex;align-items:center;padding:0 32px}
+  header h1{font-size:0}header h1::after{content:"狼人杀 · 裁判台";font-size:17px;font-weight:600}header h1 .wolf{display:none}header p{margin:0 0 0 16px}
+  nav{position:sticky!important;top:0;left:0;right:auto;bottom:auto;grid-column:1;grid-row:1 / span 2;height:100dvh;width:248px;flex-direction:column;align-items:stretch;gap:2px;padding:14px 12px;border-top:0;border-right:1px solid var(--line);background:var(--bg2);max-width:none;margin:0;justify-content:flex-start}
+  nav button{flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;font-size:14px;min-height:44px;border-radius:10px}
+  nav button.on::before{top:50%;left:0;translate:0 -50%;width:3px;height:18px;border-radius:0 2px 2px 0}
+  nav button.on{background:color-mix(in oklab,var(--accent) 14%,transparent);color:var(--text)}
+  .rail-brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 12px 14px;color:var(--text);font-weight:600}
+  .railMeta{display:block;padding:12px;margin-top:auto;border:1px solid var(--line);border-radius:var(--r-md);color:var(--sub);font-size:12px;line-height:1.5}
+  main{grid-column:2;grid-row:2;max-width:min(880px,100%);width:100%;margin:0 auto;padding:28px 32px 72px}
+  .bhead::before{display:none}
+}
+@media(min-width:1440px){main{max-width:960px}}
+@media(max-width:1023px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  main{max-width:720px;margin:0 auto;padding:16px 16px calc(72px + env(safe-area-inset-bottom))}
+  nav{position:fixed!important;display:grid;grid-template-columns:repeat(5,1fr);height:calc(58px + env(safe-area-inset-bottom));padding:4px 0 env(safe-area-inset-bottom);max-width:none}
+  nav button{font-size:11px;gap:2px}
+}
+}
+@media(max-width:360px){
+  .board-grid{grid-template-columns:1fr}
+  .timer-presets,.timer-ctrl,.step-controls{gap:6px}
+  .step-controls button{font-size:14px;padding:14px 8px}
+  header{padding-left:12px;padding-right:12px}
+  main{padding-left:8px;padding-right:8px}
+}
+
 /* ============ A4 打印速查卡 ============ */
 /* 打印改由独立 iframe 文档（srcdoc 内联，零外部请求、不走 Service Worker），根治打印机"挂起" */
 </style>
 </head>
 <body>
+<svg class="icon-sprite" aria-hidden="true"><defs>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 8h14M7 8l-3 6h6zM17 8l-3 6h6z"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h3M15 12h1M8 16h3M15 16h1"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.3 2.4c-.8.3-1.3 1-1.3 1.9v.2M12 17h.01"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8 8 0 0 1 8.5 4a8 8 0 1 0 11.5 11.5z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 18H5a2 2 0 0 1-2-2v-5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v5a2 2 0 0 1-2 2h-2M7 15h10v6H7z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 20h14"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 8 5 12l4 4M5 12h9a5 5 0 0 1 0 10h-2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></symbol>
+</defs></svg>
+<div class="app-shell">
 <header>
-  <h1><span class="wolf">🐺</span> 狼人杀畅玩指南</h1>
-  <p>角色词典 · 板子配置 · 法官助手 · 结算模拟 · 离线可用</p>
+  <h1><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg> 狼人杀畅玩指南</h1>
+  <p>主持一局狼人杀，从选板子到天亮都在这一页</p>
 </header>
 
 <main>
   <!-- 角色词典 -->
   <section id="sec-dic" class="section active">
-    <div class="seg" id="dicSeg">
-      <button class="on" data-v="role">🎭 角色</button>
-      <button data-v="term">🗣️ 术语黑话</button>
+    <div class="section-intro"><b>词典</b><span class="pagehint">查角色技能和黑话，搜一次就能再点</span></div>
+    <div class="seg" id="dicSeg" role="group" aria-label="词典类型">
+      <button type="button" class="on" data-v="role" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg> 角色</button>
+      <button type="button" data-v="term" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg> 术语黑话</button>
     </div>
     <div id="roleView">
-      <input class="search" id="roleSearch" placeholder="🔍 搜角色 / 技能 / 板子，如：机械狼、自爆、通灵">
+      <div class="search-field"><input class="search" id="roleSearch" type="search" aria-label="搜索角色、技能或板子" placeholder="搜角色 / 技能 / 板子，如：机械狼、自爆、通灵"></div>
       <div class="schist" id="wolf_role_histBox"></div>
-      <div class="chips" id="roleChips">
-        <div class="chip on" data-cat="all">全部</div>
-        <div class="chip" data-cat="神职">神职</div>
-        <div class="chip" data-cat="平民">平民</div>
-        <div class="chip" data-cat="狼人">狼人</div>
-        <div class="chip" data-cat="第三方">第三方</div>
+      <div class="chips" id="roleChips" role="group" aria-label="角色阵营筛选">
+        <button type="button" class="chip on" data-cat="all" aria-pressed="true">全部</button>
+        <button type="button" class="chip" data-cat="神职" aria-pressed="false">神职</button>
+        <button type="button" class="chip" data-cat="平民" aria-pressed="false">平民</button>
+        <button type="button" class="chip" data-cat="狼人" aria-pressed="false">狼人</button>
+        <button type="button" class="chip" data-cat="第三方" aria-pressed="false">第三方</button>
       </div>
       <div id="roleList"></div>
     </div>
-    <div id="termView" style="display:none">
-      <input class="search" id="termSearch" placeholder="🔍 搜术语 / 黑话，如：金水、悍跳、平安夜、警徽流">
+    <div id="termView" hidden>
+      <div class="search-field"><input class="search" id="termSearch" type="search" aria-label="搜索术语或黑话" placeholder="搜术语 / 黑话，如：金水、悍跳、平安夜、警徽流"></div>
       <div class="schist" id="wolf_term_histBox"></div>
       <div class="chips" id="termChips"></div>
       <div id="termList"></div>
@@ -211,50 +392,53 @@ section.empty{text-align:center;color:var(--sub);padding:40px 20px;font-size:14p
 
   <!-- 板子配置器 -->
   <section id="sec-board" class="section">
-    <div class="seg" id="boardSeg">
-      <button class="on" data-v="preset">预设板子</button>
-      <button data-v="custom">自定义配置</button>
+    <div class="section-intro"><b>板子</b><span class="pagehint">选一个板子，或自己勾角色</span></div>
+    <div class="seg" id="boardSeg" role="group" aria-label="板子配置方式">
+      <button type="button" class="on" data-v="preset" aria-pressed="true">预设板子</button>
+      <button type="button" data-v="custom" aria-pressed="false">自定义配置</button>
     </div>
     <div id="presetView">
       <div class="card" style="margin-bottom:12px">
         <h3 style="font-size:15px">选择板子 → 自动生成角色构成 + 本板夜间唤醒顺序</h3>
-        <p style="font-size:12px;color:var(--sub);margin-top:4px">点开任意板子查看详情，再点「用法官助手」进入分步流程。</p>
+        <p style="font-size:12px;color:var(--sub);margin-top:4px">点开板子查看详情；「用法官助手」会保留当前夜次，直接继续主持。</p>
       </div>
       <div class="board-grid" id="boardGrid"></div>
     </div>
     <div id="customView" style="display:none">
       <div class="card">
         <h3 style="font-size:15px">勾选本局上场的角色</h3>
-        <p style="font-size:12px;color:var(--sub);margin-top:4px">勾选后自动生成本局夜间唤醒顺序与角色构成，并可一键喂给法官助手。</p>
+        <p style="font-size:12px;color:var(--sub);margin-top:4px">勾选后自动生成夜间顺序；人数会自动核对，选好即可直接进法官助手。</p>
         <div class="chips" id="customChips" style="padding-left:0;padding-right:0"></div>
       </div>
       <div class="card" id="customPreview"></div>
-      <button class="btn" id="customJudge">⚖️ 用法官助手（自定义板子）</button>
+      <button class="btn" id="customJudge" aria-label="还需选择至少 1 个角色" aria-disabled="true" disabled>用法官助手（自定义板子）</button>
     </div>
   </section>
 
   <!-- 法官助手 -->
   <section id="sec-judge" class="section">
+    <div class="section-intro"><b>法官</b><span class="pagehint">第 <span id="hintNight">1</span> 夜：按顺序唤醒，念台词</span></div>
     <div class="jrow">
-      <select id="judgeBoard"></select>
+      <label class="jlabel" for="judgeBoard">当前板子</label>
+      <select id="judgeBoard" aria-label="选择板子"></select>
     </div>
     <div class="jnight">
-      <button id="nightMinus">−</button>
+      <button type="button" id="nightMinus" aria-label="上一夜" disabled>−</button>
       <span>第 <b id="nightNum">1</b> 夜</span>
-      <button id="nightPlus">+</button>
+      <button type="button" id="nightPlus" aria-label="下一夜">+</button>
     </div>
-    <button class="btn" id="startNight">▶ 开始本夜流程（法官照着念）</button>
-    <button class="btn sec" id="showOrder" style="margin-top:8px">📋 查看本板夜间顺序</button>
-    <div id="orderBox" class="bdetail" style="margin-top:12px"></div>
+    <button class="btn" id="startNight" aria-label="开始第 1 夜">开始第 1 夜</button>
+    <button class="btn sec" id="showOrder" style="margin-top:8px" aria-expanded="false" aria-controls="orderBox">本板夜间顺序</button>
+    <div id="orderBox" class="bdetail" style="margin-top:12px" hidden></div>
 
     <div class="card" style="margin-top:16px">
-      <h3>⏱ 法官倒计时（白天发言计时）</h3>
-      <div class="timer-display" id="timerDisp">02:00</div>
-      <div class="timer-presets">
-        <button data-s="60">60s</button><button data-s="120">120s</button><button data-s="180">180s</button>
+      <h3>法官倒计时（白天发言计时）</h3>
+      <div class="timer-display" id="timerDisp" role="timer" aria-live="off">02:00</div>
+      <div class="timer-presets" role="group" aria-label="发言时长">
+        <button type="button" data-s="60" aria-pressed="false">60s</button><button type="button" data-s="120" aria-pressed="true">120s</button><button type="button" data-s="180" aria-pressed="false">180s</button>
       </div>
       <div class="timer-ctrl">
-        <button id="tStart">开始</button><button id="tPause">暂停</button><button id="tReset">重置</button>
+        <button type="button" id="tStart" aria-pressed="false">开始</button><button type="button" id="tPause">暂停</button><button type="button" id="tReset">重置</button>
       </div>
     </div>
 
@@ -264,9 +448,10 @@ section.empty{text-align:center;color:var(--sub);padding:40px 20px;font-size:14p
 
   <!-- 结算模拟器 -->
   <section id="sec-sim" class="section">
+    <div class="section-intro"><b>模拟</b><span class="pagehint">填今夜事件，算谁出局、谁赢</span></div>
     <div class="card">
       <h3>选择板子（自动带入初始人数）</h3>
-      <select id="simBoard" style="width:100%;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:14px;margin-top:6px"></select>
+      <select id="simBoard" aria-label="选择板子，自动带入人数" style="width:100%;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:14px;margin-top:6px"></select>
       <div class="sim-counts" id="simCounts" style="margin-top:8px"></div>
     </div>
     <div class="card">
@@ -274,20 +459,21 @@ section.empty{text-align:center;color:var(--sub);padding:40px 20px;font-size:14p
       <div id="simEvents"></div>
     </div>
     <div style="display:flex;gap:10px">
-      <button class="btn" id="simRun">▶ 结算本夜</button>
-      <button class="btn sec" id="simReset" style="width:auto;flex:0 0 90px">重置</button>
+      <button class="btn" id="simRun">结算本夜</button>
+      <button class="btn sec" id="simReset" aria-label="重置本局，可撤销" style="width:auto;flex:0 0 90px">重置本局</button>
     </div>
-    <div class="card" id="simResult" style="margin-top:12px;display:none"></div>
+    <div class="card rise-in" id="simResult" style="margin-top:12px" hidden></div>
   </section>
 
   <!-- 资料：小抄 + FAQ -->
   <section id="sec-info" class="section cheat">
-    <p style="font-size:13px;color:var(--sub);margin:4px 0 14px">本页上方为法官速记小抄（屠边规则 / 结算坑 / 夜间顺序），下方为 ❓ 高频结算问答 FAQ。</p>
-    <h2>🎯 屠边规则</h2>
+    <div class="section-intro"><b>规则</b><span class="pagehint">屠边规则、结算坑和高频问答</span></div>
+    <p style="font-size:13px;color:var(--sub);margin:4px 0 14px">翻规则时不用记位置，本页按赛中最常问的顺序排好。</p>
+    <h2>屠边规则</h2>
     <div class="item">12人屠边局：好人胜 = 狼人全灭；狼人胜 = <b>所有神职</b> 或 <b>所有平民</b> 出局（二选一即可）。</div>
-    <h2>👨‍⚖️ 法官唤醒原则</h2>
+    <h2>法官唤醒原则</h2>
     <div class="item">先开局特殊角色 → 功能神 → 信息神 → 特殊狼 → 狼刀 → 女巫 → 后置信息位。</div>
-    <h2>⚠️ 必记结算坑</h2>
+    <h2>必记结算坑</h2>
     <div class="item">同守同救 = <b>死亡</b>（守卫+女巫解药给同一人）。</div>
     <div class="item">恶灵骑士：夜间免疫刀/毒；验/毒触发<b>一次</b>反伤后失效；仅白天抗推才死，不能自爆自刀。</div>
     <div class="item">石像鬼：普狼全部出局后才能刀人；机械狼：普狼存活不能刀人，学狼后普狼死光解锁<b>双刀</b>。</div>
@@ -297,64 +483,130 @@ section.empty{text-align:center;color:var(--sub);padding:40px 20px;font-size:14p
     <div class="item">纯白之女：第一晚只报阵营，第二晚起验狼直接处决。</div>
     <div class="item">奇迹商人给到狼人 → 商人当夜直接死亡。</div>
     <div class="item">猎人/狼王/学猎人的机械狼：被刀·被投可开枪；<b>被毒杀不能开枪</b>。</div>
-    <h2>🌙 标准夜间顺序（通用）</h2>
+    <h2>标准夜间顺序（通用）</h2>
     <div class="item" id="cheatOrder" style="border-left-color:var(--good)"></div>
-    <h2>🏆 胜负判定</h2>
+    <h2>胜负判定</h2>
     <div class="item">好人屠边胜利：所有狼人出局。狼人屠边胜利：神职/平民全灭。第三方：达成专属条件即胜。</div>
 
-    <h2 style="margin-top:18px">❓ FAQ · 高频结算问答</h2>
+    <h2 style="margin-top:18px">FAQ · 高频结算问答</h2>
     <div id="faqAcc"></div>
   </section>
 </main>
-
-<div class="installed-tip" id="instTip">已可离线使用 · 可「添加到主屏幕」</div>
+<nav id="nav" aria-label="主导航">
+  <div class="rail-brand"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg><span>裁判台</span></div>
+  <div class="railMeta" id="railMeta">词典：查角色技能和黑话，搜一次就能再点</div>
+  <button type="button" class="on" data-sec="dic" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>词典</span></button>
+  <button type="button" data-sec="board"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span>板子</span></button>
+  <button type="button" data-sec="judge"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg><span>法官</span></button>
+  <button type="button" data-sec="sim"><svg class="ic" aria-hidden="true"><use href="#i-calc"/></svg><span>模拟</span></button>
+  <button type="button" data-sec="info"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>FAQ</span></button>
+</nav>
+<div class="feedback"><div id="status" role="status" aria-live="polite"></div><button type="button" id="undo" hidden>↩ 撤销</button></div>
 
 <!-- step overlay -->
-<div class="overlay hidden" id="stepOverlay">
+<dialog class="overlay" id="stepOverlay" aria-labelledby="stepRole">
   <div class="step-head"><span class="rn" id="stepRole">开场</span><span id="stepCount">1 / 1</span></div>
+  <progress id="stepProgress" value="1" max="1" aria-label="主持进度"></progress>
   <div class="step-body"><div class="big" id="stepBody"></div></div>
   <div class="step-note" id="stepNote"></div>
   <div class="step-controls">
-    <button id="prevStep">‹ 上一步</button>
-    <button id="exitStep">退出</button>
-    <button id="nextStep">下一步 ›</button>
+    <button type="button" id="prevStep" aria-label="上一步" disabled>‹ 上一步</button>
+    <button type="button" id="exitStep" data-close-layer aria-label="退出分步主持">退出</button>
+    <button type="button" id="nextStep" autofocus aria-label="下一步">下一步 ›</button>
   </div>
-</div>
+</dialog>
 
 <!-- 板子详情弹层 -->
-<div class="bmask hidden" id="boardModal">
+<dialog class="bmask" id="boardModal" aria-labelledby="bmName">
   <div class="bmodal">
     <div class="bhead">
       <div>
         <div class="bt" id="bmName"></div>
         <div class="bm" id="bmMeta"></div>
       </div>
-      <button class="bx" id="bmClose" aria-label="关闭">✕</button>
+      <button class="bx" id="bmClose" data-close-layer aria-label="关闭">✕</button>
     </div>
     <div class="bbody">
-      <div class="bsec"><div class="bti">📋 具体配置</div><div class="bx2" id="bmCfg"></div><div class="bcomp" id="bmComp"></div></div>
-      <div class="bsec"><div class="bti">🌙 夜间唤醒顺序（第1夜）</div><div class="order" id="bmOrder"></div></div>
-      <div class="bsec"><div class="bti">✋ 相关手语（角色专属）</div><div class="bsigns" id="bmSign"></div></div>
-      <div class="bsec"><div class="bti">🤙 通用手势暗语</div><div class="bsigns" id="bmGesture"></div></div>
-      <div class="bsec"><div class="bti">⚠️ 相关注意事项</div><div class="bnotes" id="bmNotes"></div></div>
+      <div class="bsec"><div class="bti">具体配置</div><div class="bx2" id="bmCfg"></div><div class="bcomp" id="bmComp"></div></div>
+      <div class="bsec"><div class="bti">夜间唤醒顺序（第 <span id="bmNightNum">1</span> 夜）</div><div class="order" id="bmOrder"></div></div>
+      <div class="bsec"><div class="bti">相关手语（角色专属）</div><div class="bsigns" id="bmSign"></div></div>
+      <div class="bsec"><div class="bti">通用手势暗语</div><div class="bsigns" id="bmGesture"></div></div>
+      <div class="bsec"><div class="bti">相关注意事项</div><div class="bnotes" id="bmNotes"></div></div>
       <div style="display:flex;gap:8px">
-        <button class="btn ghost" id="bmPrint" style="flex:1;margin:4px 0 2px">🖨 打印</button>
-        <button class="btn ghost" id="bmDownload" style="flex:1;margin:4px 0 2px">⬇️ 导出PDF</button>
+        <button class="btn ghost" id="bmPrint" style="flex:1;margin:4px 0 2px">打印</button>
+        <button class="btn ghost" id="bmDownload" style="flex:1;margin:4px 0 2px">导出PDF</button>
       </div>
-      <button class="btn" id="bmJudge" style="width:100%;margin:4px 0 2px">⚖️ 用法官助手 →</button>
+      <button class="btn" id="bmJudge" style="width:100%;margin:4px 0 2px">用法官助手 →</button>
     </div>
   </div>
+</dialog>
+
+
+
 </div>
 
-<nav id="nav">
-  <button class="on" data-sec="dic"><span class="ic">📖</span>词典</button>
-  <button data-sec="board"><span class="ic">🎲</span>板子</button>
-  <button data-sec="judge"><span class="ic">⚖️</span>法官</button>
-  <button data-sec="sim"><span class="ic">🧮</span>模拟</button>
-  <button data-sec="info"><span class="ic">❓</span>FAQ</button>
-</nav>
+<button class="installed-tip" id="instTip" type="button" hidden>已可离线使用</button>
 
 <script>
+/* ============ 状态反馈与撤销 ============ */
+const SECTION_META={
+  dic:'词典：查角色技能和黑话，搜一次就能再点',board:'板子：选一个板子，或自己勾角色',
+  judge:'法官：按顺序唤醒，念台词',sim:'模拟：填今夜事件，算谁出局、谁赢',info:'规则：屠边规则、结算坑和高频问答'
+};
+function localGet(key){try{return localStorage.getItem(key)}catch(_){return null}}
+function localSet(key,value){try{localStorage.setItem(key,value)}catch(_){}}
+let statusTimer=0;
+function showStatus(text){
+  const box=document.getElementById('status');
+  box.textContent=text;box.classList.add('show');
+  clearTimeout(statusTimer);statusTimer=setTimeout(()=>box.classList.remove('show'),3500);
+}
+function setUndo(label,fn){
+  const btn=document.getElementById('undo');
+  btn.textContent='↩ '+label;btn.hidden=false;btn.onclick=()=>{fn();btn.hidden=true;showStatus('已撤销');};
+}
+function replay(container){
+  const el=document.getElementById(container);if(!el)return;
+  el.classList.remove('rise-in');void el.offsetWidth;el.classList.add('rise-in');
+}
+function runDirectional(el,forward){
+  if(!el)return;
+  el.classList.remove('rise-in','step-forward','step-backward');void el.offsetWidth;
+  el.classList.add(forward?'step-forward':'step-backward');
+}
+function bump(el){
+  if(!el)return;
+  el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');
+}
+function setPressed(container,el){
+  document.querySelectorAll('#'+container+' [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
+  document.querySelectorAll('#'+container+' .on').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+}
+const judgeBoard=document.getElementById('judgeBoard');
+let curNight=Math.max(1,+localGet('wolf_judge_night')||1);
+let layerToken=0;
+function closeLayer(dialog){
+  if(!dialog||!dialog.open||dialog.classList.contains('closing'))return;
+  const token=++layerToken;
+  dialog.classList.add('closing');
+  const done=()=>{dialog.classList.remove('closing');dialog.style.removeProperty('display');dialog.close();dialog.style.setProperty('display','none','important');};
+  const anims=dialog.getAnimations({subtree:true});
+  Promise.race([Promise.allSettled(anims.map(a=>a.finished)),new Promise(r=>setTimeout(r,320))]).then(()=>{if(token===layerToken&&dialog.classList.contains('closing'))done();});
+}
+function openLayer(dialog){
+  if(!dialog)return;
+  ++layerToken;
+  dialog.classList.remove('closing');dialog.style.removeProperty('display');
+  if(!dialog.open)dialog.showModal();
+}
+['boardModal','stepOverlay'].forEach(id=>{
+  const dialog=document.getElementById(id);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();closeLayer(e.currentTarget);});
+  dialog.addEventListener('click',e=>{
+    if(e.target.closest('[data-close-layer]'))closeLayer(dialog);
+  });
+});
 /* ============ 数据：角色 ============ */
 const ROLES=[
  {n:"预言家",cat:"神职",skill:"每晚查验1名玩家，只获得【好人/狼人】阵营，不知道具体身份；可竞选警长，警长拥有1.5票。",play:"警上优先起跳报查验，警徽流要提前规划好次日验人顺序与可能结果；拿到查杀要敢于对跳、用警徽归票带动好人。被悍跳狼诬陷时靠逻辑和队友金水自证。预言家没有自保，切忌裸奔把查杀信息送进狼队，要藏好警徽流。",b:"预女猎白、石像鬼守墓人、狼美人骑士",d:"⭐"},
@@ -538,7 +790,7 @@ const BOARDS=[
   {n:"觉醒愚者变体板",d:"⭐⭐⭐",cfg:"4民 + 预言家、女巫、猎人、守卫 + 3普狼+觉醒愚者",feat:"免放逐+夜盾，秘密之身一次",roles:["平民","预言家","女巫","猎人","守卫","觉醒愚者","普通狼人","普通狼人","普通狼人"],comp:{god:5,civ:4,wolf:3}},
   {n:"定序王子变体板",d:"⭐⭐⭐",cfg:"4民 + 预言家、女巫、猎人、守卫 + 3普狼+定序王子",feat:"白天公投后翻牌回溯重投",roles:["平民","预言家","女巫","猎人","守卫","定序王子","普通狼人","普通狼人","普通狼人"],comp:{god:5,civ:4,wolf:3}},
   {n:"老流氓变体板",d:"⭐⭐⭐",cfg:"4民(含老流氓) + 预言家、女巫、猎人、守卫 + 4普狼",feat:"不被魅惑；夜间死亡延迟出局",roles:["平民","平民","平民","老流氓","预言家","女巫","猎人","守卫","普通狼人","普通狼人","普通狼人","普通狼人"],comp:{god:4,civ:4,wolf:4}},
-  {n:"千面人变体板",d:"⭐⭐⭐",cfg:"4民 + 预言家、女巫、猎人、守卫 + 2普狼+狼王+千面人",feat:"首夜选牌变阵营，有狼必选狼",roles:["平民","平民","平民","平民","预言家","女巫","猎人","守卫","普通狼人","普通狼人","狼王","千面人"],comp:{god:4,civ:4,wolf:4}},
+  {n:"千面人变体板",d:"⭐⭐⭐",cfg:"4民 + 预言家、女巫、猎人、守卫 + 2普狼+狼王+千面人",feat:"首夜选牌变阵营，有狼必选狼",roles:["平民","平民","平民","平民","预言家","女巫","猎人","守卫","普通狼人","普通狼人","狼王","千面人"],comp:{god:4,civ:4,wolf:3,third:1}},
   {n:"狼先知变体板",d:"⭐⭐⭐",cfg:"4民 + 预言家、女巫、猎人、守卫 + 3普狼+狼先知",feat:"狼队查验神民，第二晚起验杀圣灵少女",roles:["平民","平民","平民","平民","预言家","女巫","猎人","守卫","普通狼人","普通狼人","普通狼人","狼先知"],comp:{god:4,civ:4,wolf:4}},
   {n:"僵尸变体板",d:"⭐⭐⭐",cfg:"4民 + 预言家、女巫、猎人、守卫 + 3普狼+僵尸",feat:"僵尸每晚感染，全场变僵尸则独胜",roles:["平民","平民","平民","平民","预言家","女巫","猎人","守卫","普通狼人","普通狼人","普通狼人","僵尸"],comp:{god:4,civ:4,wolf:3,third:1}},
 ];
@@ -618,7 +870,7 @@ const NIGHT={
  "孤独少女":{s:"孤独少女请睁眼，请选择你今晚暗恋的玩家，整局胜负跟随对方。孤独少女请闭眼。",n:"首夜专属，选定后整局不再更换；无固定夜间技能，白天投票等同普通村民"},
  "千面人":{s:"千面人请睁眼，请在系统派发的两张身份牌中选择一张作为你的身份牌（另一张埋掉；若含狼牌必须选狼）。千面人请闭眼。",n:"首夜专属，选牌决定阵营"},
 };
-const CANON=["蚀时狼妃","奇迹商人","炼金魔女","禁言长老","摄梦人","守卫","猎魔人","狐狸","预言家","通灵师","纯白之女","石像鬼","机械狼","狼美人","梦魇","狼人","狼先知","僵尸","狼鸦之爪","觉醒狼王","夜之贵族","寻香魅影","蚀日侍女","寂夜导师","白昼学者","盗宝大师","盗宝毒师","大野狼","白狼","狼兄弟","恶魔","纵火者","狂人","黑蝙蝠","种狼","女巫","守墓人","吹笛者","乌鸦","药剂师","魔术师","蛊惑师","圣女","变脸者","吉普赛娘","两姐妹","三兄弟","刺客","魔镜少女","流光伯爵","子狐","圣灵少女","觉醒预言家","觉醒愚者"];
+const CANON=["蚀时狼妃","奇迹商人","炼金魔女","禁言长老","摄梦人","守卫","猎魔人","狐狸","预言家","通灵师","纯白之女","石像鬼","机械狼","狼美人","梦魇","狼人","狼巫","狼先知","僵尸","狼鸦之爪","觉醒狼王","夜之贵族","寻香魅影","蚀日侍女","寂夜导师","白昼学者","盗宝大师","盗宝毒师","大野狼","白狼","狼兄弟","恶魔","纵火者","狂人","黑蝙蝠","种狼","女巫","守墓人","吹笛者","乌鸦","药剂师","魔术师","蛊惑师","圣女","变脸者","吉普赛娘","两姐妹","三兄弟","刺客","魔镜少女","流光伯爵","子狐","圣灵少女","觉醒预言家","觉醒愚者"];
 const FIRST=["盗贼","千面人","丘比特","野孩子","混血儿","狼犬","暗恋者","孤独少女","复仇者","影子","狼兄弟","觉醒隐狼"];
 
 /* ============ 数据：白天/结算/胜负台词 ============ */
@@ -926,7 +1178,7 @@ const termList=document.getElementById('termList');
 let curTermCat='all',curTermQ='';
 function renderTermChips(){
   const cats=['全部',...TERMS.map(t=>t.cat)];
-  document.getElementById('termChips').innerHTML=cats.map((c,i)=>`<div class="chip ${i===0?'on':''}" data-cat="${c}">${c}</div>`).join('');
+  document.getElementById('termChips').innerHTML=cats.map((c,i)=>`<button type="button" class="chip ${i===0?'on':''}" data-cat="${c}" aria-pressed="${i===0}">${c}</button>`).join('');
 }
 function renderTerms(){
   const q=curTermQ.trim().toLowerCase();
@@ -938,21 +1190,20 @@ function renderTerms(){
     html+=`<div class="term-cat">${g.cat}</div>`;
     html+=items.map(it=>`<div class="term-card"><h3>${it.t}</h3><div class="df">${it.d}</div></div>`).join('');
   });
-  termList.innerHTML=html||'<section class="empty">没有匹配的术语，换个关键词试试～</section>';
+  termList.innerHTML=html||'<section class="empty">没有匹配的术语。<button type="button" class="btn ghost" onclick="document.getElementById(\'termSearch\').value=\'\';curTermQ=\'\';renderTerms();document.getElementById(\'termSearch\').focus()">清空搜索</button></section>';
 }
-document.getElementById('termSearch').addEventListener('input',e=>{curTermQ=e.target.value;renderTerms();});
+let termSearchTimer=0,roleSearchTimer=0;
+document.getElementById('termSearch').addEventListener('input',e=>{curTermQ=e.target.value;clearTimeout(termSearchTimer);termSearchTimer=setTimeout(renderTerms,120);});
 document.getElementById('termChips').addEventListener('click',e=>{
-  if(!e.target.classList.contains('chip'))return;
-  document.querySelectorAll('#termChips .chip').forEach(c=>c.classList.remove('on'));
-  e.target.classList.add('on');curTermCat=e.target.dataset.cat;renderTerms();
+  const chip=e.target.closest('.chip');if(!chip)return;
+  setPressed('termChips',chip);curTermCat=chip.dataset.cat;renderTerms();replay('termList');
 });
 document.getElementById('dicSeg').addEventListener('click',e=>{
-  if(!e.target.dataset.v)return;
-  document.querySelectorAll('#dicSeg button').forEach(b=>b.classList.remove('on'));
-  e.target.classList.add('on');
-  const v=e.target.dataset.v;
-  document.getElementById('roleView').style.display=v==='role'?'block':'none';
-  document.getElementById('termView').style.display=v==='term'?'block':'none';
+  const btn=e.target.closest('button');if(!btn||!btn.dataset.v)return;
+  setPressed('dicSeg',btn);
+  const v=btn.dataset.v;
+  document.getElementById('roleView').hidden=v!=='role';
+  document.getElementById('termView').hidden=v!=='term';
 });
 renderTermChips();renderTerms();
 
@@ -970,7 +1221,7 @@ function boardsOf(str){
   const parts=String(str).split(/[、,，]/).map(s=>s.trim()).filter(Boolean);
   return parts.map(p=>{
     const b=boardMatch(p);
-    if(b) return `<span class="bchip" data-b="${b.n}">${p}</span>`;
+    if(b) return `<button type="button" class="bchip" data-b="${b.n}">${p}</button>`;
     return `<span class="btxt">${p}</span>`;
   }).join(' ');
 }
@@ -985,10 +1236,10 @@ function renderRoles(){
     const okQ=!q||(r.n+r.skill+r.play+r.b).toLowerCase().includes(q);
     return okCat&&okQ;
   });
-  if(!arr.length){roleList.innerHTML='<section class="empty">没有匹配的角色，换个关键词试试～</section>';return;}
+  if(!arr.length){roleList.innerHTML='<section class="empty">没有匹配的角色。<button type="button" class="btn ghost" onclick="document.getElementById(\'roleSearch\').value=\'\';curQ=\'\';renderRoles();document.getElementById(\'roleSearch\').focus()">清空搜索</button></section>';return;}
   roleList.innerHTML=arr.map(r=>{
     const sg=signForRole(r.n);
-    const sgHtml=sg?`<div class="handsign">✋ 该角色手语：<b>${sg.t.replace(' 手语','')}</b> — ${sg.d}</div>`:'';
+    const sgHtml=sg?`<div class="handsign">该角色手语：<b>${sg.t.replace(' 手语','')}</b> — ${sg.d}</div>`:'';
     return `
    <div class="card">
      <h3>${r.n}<span class="badge ${badgeClass(r.cat)}">${r.cat}</span><span class="diff">${r.d||''}</span></h3>
@@ -999,41 +1250,49 @@ function renderRoles(){
    </div>`;
   }).join('');
 }
-document.getElementById('roleSearch').addEventListener('input',e=>{curQ=e.target.value;renderRoles();});
+document.getElementById('roleSearch').addEventListener('input',e=>{curQ=e.target.value;clearTimeout(roleSearchTimer);roleSearchTimer=setTimeout(renderRoles,120);});
 document.getElementById('roleChips').addEventListener('click',e=>{
-  if(!e.target.classList.contains('chip'))return;
-  document.querySelectorAll('#roleChips .chip').forEach(c=>c.classList.remove('on'));
-  e.target.classList.add('on');curCat=e.target.dataset.cat;renderRoles();
+  const chip=e.target.closest('.chip');if(!chip)return;
+  setPressed('roleChips',chip);curCat=chip.dataset.cat;renderRoles();replay('roleList');
 });
 renderRoles();
 
 /* ============ 功能：搜索历史 ============ */
-function loadHist(key){ try{ return JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){ return []; } }
+function loadHist(key){ try{ return JSON.parse(localGet(key)||'[]'); }catch(e){ return []; } }
 function pushHist(key,v){
   if(!v) return;
   let a=loadHist(key).filter(x=>x!==v);
   a.unshift(v);
   if(a.length>10) a=a.slice(0,10);
-  try{ localStorage.setItem(key,JSON.stringify(a)); }catch(e){}
+  localSet(key,JSON.stringify(a));
 }
 function wireSearchHistory(inputId,histKey,onPick){
   const input=document.getElementById(inputId);
   const box=document.getElementById(histKey+'Box');
+  let suppressCommit=false;
   function renderHist(){
     const a=loadHist(histKey);
-    if(!a.length){ box.innerHTML='<span class="schist-empty">🕘 暂无历史搜索，搜过的词会显示在这里，点一下即可重搜。</span>'; return; }
-    box.innerHTML='<span class="schist-label">🕘 历史：</span>'+
-      a.map(q=>`<span class="schist-chip" data-q="${q.replace(/"/g,'&quot;')}">${q}</span>`).join('')+
-      '<span class="schist-clear" data-clear="1">清空</span>';
+    box.textContent='';
+    if(!a.length){ const empty=document.createElement('span');empty.className='schist-empty';empty.textContent='还没有搜索记录';box.append(empty);return; }
+    const label=document.createElement('span');label.className='schist-label';label.textContent='历史';box.append(label);
+    a.forEach(q=>{const chip=document.createElement('button');chip.type='button';chip.className='schist-chip';chip.dataset.q=q;chip.textContent=q;box.append(chip);});
+    const clear=document.createElement('button');clear.type='button';clear.className='schist-clear';clear.dataset.clear='1';clear.textContent='清空';box.append(clear);
   }
   function commit(){
+    if(suppressCommit)return;
     const v=input.value.trim();
     if(v){ pushHist(histKey,v); renderHist(); }
   }
   input.addEventListener('keydown',e=>{ if(e.key==='Enter') commit(); });
-  input.addEventListener('blur',commit);
+  input.addEventListener('blur',()=>setTimeout(commit,0));
   box.addEventListener('click',e=>{
-    if(e.target.dataset.clear){ try{ localStorage.removeItem(histKey); }catch(_){} renderHist(); return; }
+    if(e.target.closest('[data-clear]')){
+      const old=localGet(histKey);
+      suppressCommit=true;input.value='';
+      try{ localStorage.removeItem(histKey); }catch(_){}
+      renderHist();showStatus('已清空搜索历史');setUndo('撤销清空历史',()=>{localSet(histKey,old||'[]');renderHist();});
+      setTimeout(()=>{suppressCommit=false;},0);return;
+    }
     const chip=e.target.closest('.schist-chip'); if(!chip) return;
     const q=chip.dataset.q;
     input.value=q; onPick(q); pushHist(histKey,q); renderHist();
@@ -1048,13 +1307,18 @@ const boardGrid=document.getElementById('boardGrid');
 function boardHasWolf(b){
   return (b.roles||[]).some(rn=>{const rl=ROLES.find(x=>x.n===rn);return rl&&rl.cat==='狼人';});
 }
+const NIGHT_ROLE_RULES={
+  '刺客':n=>n>=4,'大野狼':n=>n>=2,'白狼':n=>n%2===0,'狂人':n=>n>=2,'夜之贵族':n=>n>=2,
+  '蚀日侍女':n=>n>=2,'寂夜导师':n=>n>=2,'白昼学者':n=>n>=2,'流光伯爵':n=>n>=2,
+  '子狐':n=>n>=2,'圣灵少女':n=>n>=2,'奇迹商人':n=>n===1,'炼金魔女':n=>n===1
+};
 function nightOrderFor(board,night){
   const order=[];
   if(night===1) FIRST.forEach(r=>{if(board.roles.includes(r))order.push({n:r,fn:true});});
   CANON.forEach(r=>{
     if(r==='狼人'){ if(!boardHasWolf(board))return; order.push({n:r,fn:false}); return; }
     if(!board.roles.includes(r))return;
-    if((r==='奇迹商人'||r==='炼金魔女')&&night!==1)return;
+    if(NIGHT_ROLE_RULES[r]&&!NIGHT_ROLE_RULES[r](night))return;
     order.push({n:r,fn:false});
   });
   return order;
@@ -1065,8 +1329,8 @@ function renderBoards(){
      <h4>${b.n} <span style="color:var(--gold);font-size:12px">${b.d}</span></h4>
      <div class="cfg">${b.cfg}<br><span style="color:var(--accent)">${b.feat}</span></div>
      <div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap">
-       <span class="go" data-i="${i}" data-act="modal">📋 板子详情</span>
-       <span class="go" data-i="${i}" data-act="judge">⚖️ 用法官助手 →</span>
+       <button type="button" class="go" data-i="${i}" data-act="modal">板子详情</button>
+       <button type="button" class="go" data-i="${i}" data-act="judge">用法官助手 →</button>
      </div>
    </div>`).join('');
 }
@@ -1075,10 +1339,11 @@ boardGrid.addEventListener('click',e=>{
   const i=+go.dataset.i;
   if(go.dataset.act==='modal'){ openBoardModal(BOARDS[i].n); }
   else if(go.dataset.act==='judge'){
+    const old=judgeBoard.value,oldNight=curNight;
     switchSec('judge');
-    document.getElementById('judgeBoard').value=i;
-    document.getElementById('nightNum').textContent='1';
-    refreshJudge();
+    setJudgeSelection(String(i),oldNight);
+    setUndo('撤销',()=>setJudgeSelection(old,oldNight,false));
+    showStatus(`已切到「${BOARDS[i].n}」，仍为第 ${oldNight} 夜`);
   }
 });
 renderBoards();
@@ -1163,7 +1428,8 @@ function boardNotes(b){
 }
 function openBoardModal(name){
   const b=BOARDS.find(x=>x.n===name);if(!b)return;
-  const order=nightOrderFor(b,1);
+  const night=curNight;
+  const order=nightOrderFor(b,night);
   const campMap={'神职':[],'平民':[],'狼人':[],'第三方':[]};
   b.roles.forEach(r=>{const rc=ROLES.find(x=>x.n===r);if(rc)campMap[rc.cat].push(r);});
   const campLabels={'神职':'神职','平民':'平民','狼人':'狼人','第三方':'第三方'};
@@ -1177,6 +1443,7 @@ function openBoardModal(name){
   const noteHtml=notes.map(n=>`<div class="bnote"><b>· ${n[0]}：</b>${n[1]}</div>`).join('');
   const idx=BOARDS.indexOf(b);
   document.getElementById('bmName').textContent=b.n;
+  document.getElementById('bmNightNum').textContent=night;
   document.getElementById('bmMeta').textContent=`${b.d}　${b.feat}`;
   document.getElementById('bmCfg').textContent=b.cfg;
   document.getElementById('bmComp').innerHTML=compHtml;
@@ -1184,21 +1451,22 @@ function openBoardModal(name){
   document.getElementById('bmSign').innerHTML=signHtml||'<div class="bsign">本板无角色专属手语。</div>';
   document.getElementById('bmGesture').innerHTML=gHtml;
   document.getElementById('bmNotes').innerHTML=noteHtml;
-  document.getElementById('bmJudge').onclick=()=>{ closeBoardModal(); switchSec('judge'); document.getElementById('judgeBoard').value=idx; document.getElementById('nightNum').textContent='1'; refreshJudge(); };
-  document.getElementById('boardModal').classList.remove('hidden');
+  document.getElementById('bmJudge').textContent=`继续第 ${night} 夜 →`;
+  document.getElementById('bmJudge').onclick=()=>{ closeBoardModal(); switchSec('judge'); setJudgeSelection(String(idx),night); showStatus(`已回到第 ${night} 夜`); };
+  openLayer(document.getElementById('boardModal'));
 }
-function closeBoardModal(){document.getElementById('boardModal').classList.add('hidden');}
+function closeBoardModal(){closeLayer(document.getElementById('boardModal'));}
 document.getElementById('boardModal').addEventListener('click',e=>{ if(e.target.id==='boardModal') closeBoardModal(); });
-document.getElementById('bmClose').onclick=closeBoardModal;
 document.getElementById('bmPrint').onclick=()=>printBoardSheet(document.getElementById('bmName').textContent);
 document.getElementById('bmDownload').onclick=()=>{
   const btn=document.getElementById('bmDownload');
-  const old=btn.textContent; btn.textContent='⏳ 生成中…'; btn.disabled=true;
+  const old=btn.textContent; btn.textContent='生成中'; btn.disabled=true;btn.setAttribute('aria-busy','true');
   exportBoardPDF(document.getElementById('bmName').textContent)
-    .catch(e=>{ alert('PDF 生成失败：'+(e&&e.message||e)+'\n可改用「打印」按钮，在对话框里选「另存为 PDF / Microsoft Print to PDF」后保存。'); })
-    .finally(()=>{ btn.textContent=old; btn.disabled=false; });
+    .then(()=>showStatus('PDF 已生成'))
+    .catch(e=>{ printBoardSheet(document.getElementById('bmName').textContent); showStatus('PDF 导出失败，已改用打印，选「另存为 PDF」保存'); })
+    .finally(()=>{ btn.textContent=old; btn.disabled=false;btn.removeAttribute('aria-busy'); });
 };
-document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !document.getElementById('boardModal').classList.contains('hidden')) closeBoardModal(); });
+document.getElementById('boardModal').addEventListener('close',()=>document.getElementById('boardModal').classList.remove('closing'));
 const PRINT_CSS=`
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,"Microsoft YaHei",sans-serif}
 body{background:#fff;color:#111;padding:8mm;font-size:12px;line-height:1.6}
@@ -1228,7 +1496,8 @@ body{background:#fff;color:#111;padding:8mm;font-size:12px;line-height:1.6}
 `;
 function boardSheetDoc(name){
   const b=BOARDS.find(x=>x.n===name);if(!b)return '';
-  const order=nightOrderFor(b,1);
+  const night=curNight;
+  const order=nightOrderFor(b,night);
   const campMap={'神职':[],'平民':[],'狼人':[],'第三方':[]};
   b.roles.forEach(r=>{const rc=ROLES.find(x=>x.n===r);if(rc)campMap[rc.cat].push(r);});
   const campColors={'神职':'#3b82f6','平民':'#10b981','狼人':'#ef4444','第三方':'#a855f7'};
@@ -1246,29 +1515,29 @@ function boardSheetDoc(name){
      <h1>${b.n} <span class="pd">${b.d}</span></h1>
      <div class="psub">${b.feat} · 12人标准赛制（屠边局）</div>
      <div class="pblock">
-       <div class="pt">📋 具体配置</div>
+       <div class="pt">具体配置</div>
        <div class="pcfg">${b.cfg}</div>
        <table class="ptab">${compHtml}</table>
      </div>
      <div class="pblock">
-       <div class="pt">🌙 夜间唤醒顺序（第1夜）</div>
+       <div class="pt">夜间唤醒顺序（第${night}夜）</div>
        <div class="pflow">${orderItems.map((o,i)=>`<span class="pf">${i+1}. ${o}</span>`).join('')}</div>
      </div>
      <div class="pblock">
-       <div class="pt">✋ 相关手语（角色专属）</div>
+       <div class="pt">相关手语（角色专属）</div>
        <ul class="plist">${signHtml||'<li>本板无角色专属手语。</li>'}</ul>
      </div>
      <div class="pblock">
-       <div class="pt">🤙 通用手势暗语</div>
+       <div class="pt">通用手势暗语</div>
        <ul class="plist">${gHtml}</ul>
      </div>
      <div class="pblock">
-       <div class="pt">⚠️ 相关注意事项</div>
+       <div class="pt">相关注意事项</div>
        <ul class="plist">${notes}</ul>
      </div>
    </div>
    <div class="pcard">
-     <div class="pct">🎯 裁判速查卡 · ${b.n}</div>
+     <div class="pct">裁判速查卡 · ${b.n}</div>
      <div class="pck-sub">夜间流程勾选（每夜按序唤醒，做完打✓）</div>
      <ol class="pchk">${checklist}</ol>
      <div class="pck-tip"><b>结算速记：</b>同守同救=死；猎人/狼王被毒不能开枪；狼美人仅白天带人；石像鬼/机械狼普狼全灭才刀人；恶灵骑士仅白天抗推出局。好人杀光狼人胜，狼人杀光神职或平民胜。</div>
@@ -1301,8 +1570,8 @@ let _pdfLib=null,_h2c=null;
 function loadScript(src){
   return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); });
 }
-function loadPdfLib(){ if(_pdfLib) return Promise.resolve(_pdfLib); return loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js').then(()=>{ _pdfLib=window.PDFLib; return _pdfLib; }); }
-function loadH2C(){ if(_h2c) return Promise.resolve(_h2c); return loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js').then(()=>{ _h2c=window.html2canvas; return _h2c; }); }
+function loadPdfLib(){ if(_pdfLib) return Promise.resolve(_pdfLib); return loadScript('vendor/pdf-lib.min.js').then(()=>{ _pdfLib=window.PDFLib; return _pdfLib; }); }
+function loadH2C(){ if(_h2c) return Promise.resolve(_h2c); return loadScript('vendor/html2canvas.min.js').then(()=>{ _h2c=window.html2canvas; return _h2c; }); }
 
 async function exportBoardPDF(name){
   const docHtml=boardSheetDoc(name); if(!docHtml) return;
@@ -1348,57 +1617,63 @@ async function exportBoardPDF(name){
 }
 
 /* ============ 板子配置器：自定义 ============ */
-const customRoles=new Set();
+const customRoles=new Set((JSON.parse(localGet('wolf_custom_roles')||'[]')||[]).filter(n=>ROLES.some(r=>r.n===n)));
 let hadCustom=false;
 const customChips=document.getElementById('customChips');
 const CATS=['神职','平民','狼人','第三方'];
+function saveCustom(){localSet('wolf_custom_roles',JSON.stringify([...customRoles]));}
 customChips.innerHTML=CATS.map(c=>`<div style="width:100%;color:var(--accent);font-size:13px;margin:6px 0 2px;flex-basis:100%">${c}</div>`+
-  ROLES.filter(r=>r.cat===c).map(r=>`<div class="chip trole" data-n="${r.n}">${r.n}</div>`).join('')).join('');
+  ROLES.filter(r=>r.cat===c).map(r=>`<button type="button" class="chip trole ${customRoles.has(r.n)?'on':''}" data-n="${r.n}" aria-pressed="${customRoles.has(r.n)}">${r.n}</button>`).join('')).join('');
 customChips.addEventListener('click',e=>{
   const c=e.target.closest('.trole');if(!c)return;
   const n=c.dataset.n;
-  if(customRoles.has(n)){customRoles.delete(n);c.classList.remove('on');}
-  else{customRoles.add(n);c.classList.add('on');}
-  renderCustomPreview();
+  if(customRoles.has(n)){customRoles.delete(n);c.classList.remove('on');c.setAttribute('aria-pressed','false');}
+  else{customRoles.add(n);c.classList.add('on');c.setAttribute('aria-pressed','true');}
+  saveCustom();renderCustomPreview();
 });
 function renderCustomPreview(){
   const roles=[...customRoles];
   const preview=document.getElementById('customPreview');
-  if(!roles.length){preview.innerHTML='<p style="font-size:13px;color:var(--sub)">尚未勾选角色。勾选后这里会显示本局夜间顺序与角色构成。</p>';}
+  const btn=document.getElementById('customJudge');
+  if(!roles.length){preview.innerHTML='<p style="font-size:13px;color:var(--sub)">点上方角色，夜间顺序自动生成</p>';}
   else{
-    const order=nightOrderFor({roles},1);
+    const order=nightOrderFor({roles},curNight);
+    const countNote=roles.length===12?'人数符合标准局':`标准局为 12 人，当前 ${roles.length} 人`;
     preview.innerHTML=`
-      <h3 style="font-size:15px">本局配置（${roles.length} 个角色）</h3>
-      <div class="order-title">夜间唤醒顺序（第1夜）</div>
+      <h3 style="font-size:15px">本局配置（${roles.length}/12 人）</h3>
+      <p style="font-size:12px;color:${roles.length===12?'var(--sub)':'var(--wolf)'};margin:2px 0 6px">${countNote}</p>
+      <div class="order-title">夜间唤醒顺序（第${curNight}夜）</div>
       <div class="order"><span class="step">天黑请闭眼</span>${order.map(o=>`<span class="step">${o.n}${o.fn?' ·首夜':''}</span>`).join('')}<span class="step">天亮了</span></div>
       <div class="order-title" style="margin-top:8px">角色构成</div>
       <div class="order">${roles.map(r=>`<span class="step">${r}</span>`).join('')}</div>`;
   }
+  btn.disabled=!roles.length;btn.setAttribute('aria-disabled',String(!roles.length));
+  btn.setAttribute('aria-label',roles.length?`用 ${roles.length} 个角色进入法官助手`:'还需选择至少 1 个角色');
   if((customRoles.size>0)!==hadCustom){hadCustom=customRoles.size>0;populateJudgeBoard();}
+  const title=preview.querySelector('h3');if(title)bump(title);
 }
 renderCustomPreview();
 
 document.getElementById('boardSeg').addEventListener('click',e=>{
-  if(!e.target.dataset.v)return;
-  document.querySelectorAll('#boardSeg button').forEach(b=>b.classList.remove('on'));
-  e.target.classList.add('on');
-  const v=e.target.dataset.v;
-  document.getElementById('presetView').style.display=v==='preset'?'block':'none';
-  document.getElementById('customView').style.display=v==='custom'?'block':'none';
+  const btn=e.target.closest('button');if(!btn||!btn.dataset.v)return;
+  setPressed('boardSeg',btn);
+  const v=btn.dataset.v;
+  document.getElementById('presetView').hidden=v!=='preset';document.getElementById('presetView').style.display='';
+  document.getElementById('customView').hidden=v!=='custom';document.getElementById('customView').style.display='';
 });
 document.getElementById('customJudge').onclick=()=>{
-  if(!customRoles.size){alert('请先在自定义配置里勾选至少几个角色');return;}
+  if(!customRoles.size){showStatus('先选角色，系统会自动整理夜间顺序');return;}
+  const old=judgeBoard.value,oldNight=curNight;
   populateJudgeBoard();
-  document.getElementById('judgeBoard').value='custom';
-  document.getElementById('nightNum').textContent='1';
-  switchSec('judge');refreshJudge();
+  setJudgeSelection('custom',oldNight);
+  switchSec('judge');
+  setUndo('撤销',()=>setJudgeSelection(old,oldNight,false));
 };
 
 /* ============ 法官助手 ============ */
-const judgeBoard=document.getElementById('judgeBoard');
 function populateJudgeBoard(){
   let opts=BOARDS.map((b,i)=>`<option value="${i}">${b.n}</option>`).join('');
-  if(customRoles.size>0) opts+=`<option value="custom">🛠 自定义板子（${customRoles.size}角色）</option>`;
+  if(customRoles.size>0) opts+=`<option value="custom">自定义板子（${customRoles.size} 角色）</option>`;
   judgeBoard.innerHTML=opts;
 }
 function curBoard(){
@@ -1406,43 +1681,91 @@ function curBoard(){
   return BOARDS[+judgeBoard.value];
 }
 populateJudgeBoard();
-let curNight=1;
+const savedJudge=localGet('wolf_judge_board');
+if(savedJudge&&[...judgeBoard.options].some(o=>o.value===savedJudge))judgeBoard.value=savedJudge;
+function updateNightUI(){
+  document.getElementById('nightNum').textContent=curNight;
+  const hint=document.getElementById('hintNight');if(hint)hint.textContent=curNight;
+  document.getElementById('nightMinus').disabled=curNight<=1;
+  const start=document.getElementById('startNight');
+  start.textContent=`开始第 ${curNight} 夜`;
+  start.setAttribute('aria-label',`开始第 ${curNight} 夜`);
+}
+function setJudgeSelection(value,night,persist=true){
+  const previous=judgeBoard.value,oldNight=curNight;
+  if(previous!==value)judgeBoard.value=value;
+  curNight=Math.max(1,+night||1);
+  updateNightUI();refreshJudge();
+  if(persist){localSet('wolf_judge_board',judgeBoard.value);localSet('wolf_judge_night',String(curNight));}
+  if(previous!==value)setUndo('撤销切换板子',()=>setJudgeSelection(previous,oldNight));
+}
+let previousNight=curNight;
 function refreshJudge(){
   const b=curBoard();
   const ord=nightOrderFor(b,curNight);
-  document.getElementById('orderBox').innerHTML=`
+  const box=document.getElementById('orderBox');
+  box.innerHTML=`
     <div class="order-title">本板夜间唤醒顺序（第 ${curNight} 夜）</div>
     <div class="order"><span class="step">天黑请闭眼</span>${ord.map(o=>`<span class="step">${o.n}${o.fn?' ·首夜':''}</span>`).join('')}<span class="step">天亮了</span></div>`;
+  if(!window.__initialJudgeRender){runDirectional(box,curNight>=previousNight);previousNight=curNight;}
 }
-judgeBoard.addEventListener('change',refreshJudge);
-document.getElementById('nightMinus').onclick=()=>{if(curNight>1){curNight--;document.getElementById('nightNum').textContent=curNight;refreshJudge();}};
-document.getElementById('nightPlus').onclick=()=>{curNight++;document.getElementById('nightNum').textContent=curNight;refreshJudge();};
-document.getElementById('showOrder').onclick=()=>document.getElementById('orderBox').classList.toggle('show');
-refreshJudge();
+judgeBoard.addEventListener('change',()=>setJudgeSelection(judgeBoard.value,curNight));
+document.getElementById('nightMinus').onclick=()=>setJudgeSelection(judgeBoard.value,curNight-1);
+document.getElementById('nightPlus').onclick=()=>setJudgeSelection(judgeBoard.value,curNight+1);
+document.getElementById('showOrder').onclick=()=>{
+  const box=document.getElementById('orderBox'),btn=document.getElementById('showOrder');
+  const open=!box.classList.contains('show');
+  box.classList.toggle('show',open);box.hidden=!open;
+  btn.setAttribute('aria-expanded',String(open));
+  btn.textContent=open?'收起顺序':'本板夜间顺序';
+};
+updateNightUI();window.__initialJudgeRender=true;refreshJudge();window.__initialJudgeRender=false;
 
 const dayAcc=document.getElementById('dayAcc');
 dayAcc.innerHTML=DAY.map((d,i)=>`
   <div class="acc" data-i="${i}">
-    <div class="hd">${d.t}<span class="tg">+</span></div>
+    <button type="button" class="hd" aria-expanded="false">${d.t}<span class="tg" aria-hidden="true">+</span></button>
     <div class="bd">${d.x}</div>
   </div>`).join('');
 dayAcc.addEventListener('click',e=>{
   const hd=e.target.closest('.hd');if(!hd)return;
-  hd.parentElement.classList.toggle('open');
+  const open=hd.parentElement.classList.toggle('open');
+  hd.setAttribute('aria-expanded',String(open));
 });
 
 /* ============ 法官倒计时计时器 ============ */
-let timerLeft=120,timerBase=120,timerId=null,timerRunning=false;
+let timerLeft=120,timerBase=120,timerId=null,timerRunning=false,timerStarted=false;
 const timerDisp=document.getElementById('timerDisp');
 function fmt(s){const m=Math.floor(s/60),ss=s%60;return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
-function updateTimer(){timerDisp.textContent=fmt(timerLeft);timerDisp.classList.remove('ring');}
-function timerStop(){if(timerId){clearInterval(timerId);timerId=null;}timerRunning=false;}
-function timerBuzz(){if(navigator.vibrate)navigator.vibrate([200,100,200,100,200]);timerDisp.classList.add('ring');}
-document.querySelectorAll('.timer-presets button').forEach(b=>b.onclick=()=>{timerStop();timerBase=+b.dataset.s;timerLeft=timerBase;updateTimer();});
-document.getElementById('tStart').onclick=()=>{if(timerRunning)return;if(timerLeft<=0)timerLeft=timerBase;timerRunning=true;timerId=setInterval(()=>{timerLeft--;if(timerLeft<=0){timerLeft=0;updateTimer();timerStop();timerBuzz();}else updateTimer();},1000);};
-document.getElementById('tPause').onclick=()=>timerStop();
-document.getElementById('tReset').onclick=()=>{timerStop();timerLeft=timerBase;updateTimer();};
-updateTimer();
+function updateTimer(){timerDisp.textContent=fmt(timerLeft);}
+function timerStop(){if(timerId){clearInterval(timerId);timerId=null;}timerRunning=false;syncTimerButton();}
+function syncTimerButton(){
+  const btn=document.getElementById('tStart');
+  btn.textContent=timerRunning?'暂停':timerLeft===0?'重新开始':timerStarted&&timerLeft>0?'继续':'开始';
+  btn.setAttribute('aria-pressed',String(timerRunning));
+  document.getElementById('tPause').disabled=!timerRunning;
+  document.getElementById('tReset').disabled=timerLeft===timerBase&&!timerRunning;
+}
+function timerBuzz(){
+  if(navigator.vibrate)navigator.vibrate([200,100,200,100,200]);
+  timerDisp.classList.remove('ring');void timerDisp.offsetWidth;timerDisp.classList.add('ring');
+  timerDisp.setAttribute('aria-live','assertive');
+  showStatus('发言时间到');
+  clearTimeout(timerRingTimer);
+  timerRingTimer=setTimeout(()=>{timerDisp.classList.remove('ring');timerDisp.setAttribute('aria-live','off');},400);
+}
+let timerRingTimer=0;
+timerDisp.addEventListener('animationend',()=>{clearTimeout(timerRingTimer);timerDisp.classList.remove('ring');timerDisp.setAttribute('aria-live','off');});
+document.querySelectorAll('.timer-presets button').forEach(b=>b.onclick=()=>{timerStop();timerStarted=false;timerBase=+b.dataset.s;timerLeft=timerBase;updateTimer();document.querySelectorAll('.timer-presets button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));syncTimerButton();});
+document.getElementById('tStart').onclick=()=>{
+  if(timerRunning){timerStop();return;}
+  if(timerLeft<=0){timerLeft=timerBase;timerStarted=false;}
+  timerRunning=true;timerStarted=true;timerId=setInterval(()=>{timerLeft--;if(timerLeft<=0){timerLeft=0;updateTimer();timerStop();timerBuzz();}else updateTimer();syncTimerButton();},1000);
+  syncTimerButton();
+};
+document.getElementById('tPause').onclick=()=>{timerStop();showStatus('已暂停');};
+document.getElementById('tReset').onclick=()=>{timerStop();timerStarted=false;timerLeft=timerBase;updateTimer();showStatus('已重置为 '+fmt(timerBase));};
+updateTimer();syncTimerButton();
 
 /* ============ 分步流程覆盖层 ============ */
 let steps=[],si=0;
@@ -1450,11 +1773,11 @@ function buildSteps(){
   const b=curBoard(),night=curNight;
   steps=[];
   steps.push({r:'开场',s:'天黑请闭眼。',n:''});
-  if(night===1) FIRST.forEach(r=>{if(b.roles.includes(r))steps.push({r, s:NIGHT[r].s, n:NIGHT[r].n});});
+  if(night===1) FIRST.forEach(r=>{if(b.roles.includes(r))steps.push({r,s:NIGHT[r].first||NIGHT[r].s,n:NIGHT[r].n});});
   CANON.forEach(r=>{
-    if(r==='狼人'){ if(!boardHasWolf(b))return; steps.push({r, s:NIGHT[r].s, n:NIGHT[r].n}); return; }
+    if(r==='狼人'){ if(!boardHasWolf(b))return; steps.push({r,s:NIGHT[r].s,n:NIGHT[r].n}); return; }
     if(!b.roles.includes(r))return;
-    if((r==='奇迹商人'||r==='炼金魔女')&&night!==1)return;
+    if(NIGHT_ROLE_RULES[r]&&!NIGHT_ROLE_RULES[r](night))return;
     let s=NIGHT[r].s;
     if(r==='机械狼'&&night===1)s=NIGHT[r].first;
     steps.push({r,s,n:NIGHT[r].n});
@@ -1462,19 +1785,32 @@ function buildSteps(){
   steps.push({r:'天亮',s:'天亮了，现在进入白天。\n（昨晚X号死亡 / 平安夜无人死亡）',n:''});
 }
 const overlay=document.getElementById('stepOverlay');
-function showStep(){
-  const st=steps[si];
-  document.getElementById('stepRole').textContent=st.r;
-  document.getElementById('stepBody').textContent=st.s;
+function showStep(direction){
+  const st=steps[si],b=curBoard(),night=curNight;
+  const body=document.getElementById('stepBody');
+  document.getElementById('stepRole').textContent=`${b.n} · 第 ${night} 夜 · ${st.r}`;
+  body.textContent=st.s;
   document.getElementById('stepNote').textContent=st.n||'';
-  document.getElementById('stepCount').textContent=(si+1)+' / '+steps.length;
+  document.getElementById('stepCount').textContent=`第 ${si+1} / ${steps.length} 步`;
+  const progress=document.getElementById('stepProgress');
+  progress.max=steps.length;progress.value=si+1;progress.setAttribute('aria-valuenow',String(si+1));progress.setAttribute('aria-valuemax',String(steps.length));progress.setAttribute('aria-label',`第 ${night} 夜进度`);
+  document.getElementById('prevStep').disabled=si===0;
+  document.getElementById('nextStep').disabled=si===steps.length-1;
+  document.getElementById('nextStep').textContent=si===steps.length-1?'结束本夜':'下一步 ›';
+  document.getElementById('exitStep').textContent=`退出（保留第 ${night} 夜）`;
+  body.classList.remove('step-forward','step-backward');void body.offsetWidth;
+  if(direction==='forward')body.classList.add('step-forward');
+  else if(direction==='backward')body.classList.add('step-backward');
+  body.dataset.direction=direction||'';
 }
 document.getElementById('startNight').onclick=()=>{
-  buildSteps();si=0;showStep();overlay.classList.remove('hidden');
+  buildSteps();si=0;showStep();openLayer(overlay);
 };
-document.getElementById('nextStep').onclick=()=>{if(si<steps.length-1){si++;showStep();}};
-document.getElementById('prevStep').onclick=()=>{if(si>0){si--;showStep();}};
-document.getElementById('exitStep').onclick=()=>overlay.classList.add('hidden');
+document.getElementById('nextStep').onclick=()=>{
+  if(si<steps.length-1){si++;showStep('forward');}
+  else{closeLayer(overlay);showStatus(`第 ${curNight} 夜已走完，天亮了`);}
+};
+document.getElementById('prevStep').onclick=()=>{if(si>0){si--;showStep('backward');}};
 
 /* ============ 小抄夜间顺序 ============ */
 document.getElementById('cheatOrder').innerHTML=
@@ -1485,12 +1821,13 @@ document.getElementById('cheatOrder').innerHTML=
 const faqAcc=document.getElementById('faqAcc');
 faqAcc.innerHTML=FAQ.map((f,i)=>`
   <div class="acc" data-i="${i}">
-    <div class="hd">${f.q}<span class="tg">+</span></div>
+    <button type="button" class="hd" aria-expanded="false">${f.q}<span class="tg" aria-hidden="true">+</span></button>
     <div class="bd">${f.a}</div>
   </div>`).join('');
 faqAcc.addEventListener('click',e=>{
   const hd=e.target.closest('.hd');if(!hd)return;
-  hd.parentElement.classList.toggle('open');
+  const open=hd.parentElement.classList.toggle('open');
+  hd.setAttribute('aria-expanded',String(open));
 });
 
 /* ============ 结算判定模拟器 ============ */
@@ -1509,19 +1846,23 @@ function renderSimCounts(){
   el.innerHTML=Object.keys(CAMP_LABEL).map(k=>{
     const [lab,bc]=CAMP_LABEL[k];
     return `<div class="row"><div class="lab">${lab}<span class="badge ${bc}">${k}</span></div>
-      <div class="v"><button data-k="${k}" data-d="-1">−</button><span id="sc-${k}">${simState[k]}</span><button data-k="${k}" data-d="1">+</button></div></div>`;
+      <div class="v"><button type="button" aria-label="减少${lab}" data-k="${k}" data-d="-1">−</button><span id="sc-${k}">${simState[k]}</span><button type="button" aria-label="增加${lab}" data-k="${k}" data-d="1">+</button></div></div>`;
   }).join('');
 }
 document.getElementById('simCounts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const k=b.dataset.k, d=+b.dataset.d;
+  const old=simState[k];
   simState[k]=Math.max(0,simState[k]+d);
-  document.getElementById('sc-'+k).textContent=simState[k];
+  const span=document.getElementById('sc-'+k);
+  span.textContent=simState[k];
+  if(old!==simState[k]){bump(span);setUndo('撤销人数修改',()=>{simState[k]=old;renderSimCounts();});}
 });
 simBoard.addEventListener('change',()=>{
+  const old={state:{...simState},board:simBoard.value};
   simState=countsFromBoard(BOARDS[+simBoard.value]);
-  renderSimCounts();
-  document.getElementById('simResult').style.display='none';
+  renderSimCounts();updateSimEvents();hideSimResult();
+  setUndo('撤销切换板子',()=>{simBoard.value=old.board;simState=old.state;renderSimCounts();updateSimEvents();});
 });
 // 事件表单
 const simEvents=document.getElementById('simEvents');
@@ -1564,7 +1905,19 @@ simEvents.innerHTML=`
   </div>`;
 function val(id){return document.getElementById(id).value;}
 function chk(id){return document.getElementById(id).checked;}
+function hideSimResult(){const el=document.getElementById('simResult');el.hidden=true;el.innerHTML='';}
+function updateSimEvents(){
+  const b=BOARDS[+simBoard.value],names=b.roles||[];
+  const show={evWolf:names.includes('普通狼人'),evPoison:names.includes('女巫'),evHunt:names.includes('猎魔人'),evDream:names.includes('摄梦人'),evKnight:names.includes('骑士'),evExtra:names.includes('狼王')||names.includes('白狼王'),evBat:names.includes('黑蝙蝠'),evBounce:names.includes('黑蝙蝠')};
+  Object.entries(show).forEach(([id,visible])=>{document.getElementById(id).closest('.ev-row').hidden=!visible;});
+  document.getElementById('evSave').closest('label').hidden=!names.includes('女巫');
+  document.getElementById('evTog').closest('label').hidden=!(names.includes('女巫')&&names.includes('守卫'));
+  document.getElementById('simEvents').closest('.card').hidden=Object.values(show).every(v=>!v);
+}
 document.getElementById('simRun').onclick=()=>{
+  const before={...simState},beforeEvents={};
+  ['evWolf','evPoison','evHunt','evDream','evKnight','evExtra','evBat','evBounce'].forEach(id=>beforeEvents[id]=document.getElementById(id).value);
+  ['evSave','evTog'].forEach(id=>beforeEvents[id]=document.getElementById(id).checked);
   const deaths={god:0,civ:0,wolf:0,third:0};
   const detail=[];
   // 狼刀
@@ -1583,35 +1936,49 @@ document.getElementById('simRun').onclick=()=>{
   const bat=val('evBat');if(bat){detail.push(`黑蝙蝠庇护 ${CAMP_LABEL[bat][0]}（目标免疫夜间技能，首个非狼刀技能施法者被反弹）`);}
   const bounce=val('evBounce');if(bounce){deaths[bounce]++;detail.push(`黑蝙蝠反弹：${CAMP_LABEL[bounce][0]}施法者被反弹出局`);}
   // 应用
-  const before={...simState};
-  ['god','civ','wolf','third'].forEach(k=>{simState[k]=Math.max(0,simState[k]-deaths[k]);});
+  const clipped=['god','civ','wolf','third'].filter(k=>deaths[k]>before[k]);
+  ['god','civ','wolf','third'].forEach(k=>{simState[k]=Math.max(0,before[k]-deaths[k]);});
+  if(clipped.length)detail.push('人数不足，已忽略超额死亡');
   renderSimCounts();
-  // 胜负
+  // 第三方存活时，系统不臆断其胜利条件
   let verdict,vc;
-  if(simState.wolf<=0){verdict='🏆 好人屠边胜利！场上狼人已全灭。';vc='good';}
-  else if(simState.god<=0||simState.civ<=0){verdict=`🐺 狼人屠边胜利！（${simState.god<=0?'神职':'平民'}已全灭）`;vc='wolf';}
-  else{verdict='🎮 游戏继续，尚未分出胜负。';vc='continue';}
+  if(simState.third>0&&(simState.wolf<=0||simState.god<=0||simState.civ<=0)){verdict='第三方仍在场：请按本板专属胜利条件裁定，屠边结论暂不适用。';vc='third';}
+  else if(simState.wolf<=0){verdict='好人屠边胜利：场上狼人已全灭。';vc='good';}
+  else if(simState.god<=0||simState.civ<=0){verdict=`狼人屠边胜利：（${simState.god<=0?'神职':'平民'}已全灭）`;vc='wolf';}
+  else{verdict='游戏继续，尚未分出胜负。';vc='continue';}
   const totalDeath=detail.length?detail.join('；'):'无死亡事件';
-  document.getElementById('simResult').style.display='block';
-  document.getElementById('simResult').innerHTML=`
+  const result=document.getElementById('simResult');
+  result.hidden=false;
+  result.innerHTML=`
     <div class="verdict ${vc}">${verdict}</div>
     <div class="res-item"><b>今夜死亡：</b>${totalDeath}</div>
     <div class="res-item"><b>存活更新：</b>神职 ${before.god}→${simState.god} ｜ 平民 ${before.civ}→${simState.civ} ｜ 狼人 ${before.wolf}→${simState.wolf}${simState.third?(' ｜ 第三方 '+simState.third):''}</div>
-    <div class="res-item" style="font-size:12px;color:var(--sub)">提示：可手动 +/− 修正历史伤亡后再次结算；多夜累计自动叠加。</div>`;
+    <div class="res-item" style="font-size:12px;color:var(--sub)">人数已更新；若选错事件，可点右下方「撤销」恢复本次结算前状态。</div>`;
+  replay('simResult');
+  setUndo('撤销本次结算',()=>{simState=before;renderSimCounts();Object.entries(beforeEvents).forEach(([id,v])=>{const el=document.getElementById(id);if(typeof v==='boolean')el.checked=v;else el.value=v;});hideSimResult();});
 };
 document.getElementById('simReset').onclick=()=>{
+  const before={...simState},beforeEvents={};
+  ['evWolf','evPoison','evHunt','evDream','evKnight','evExtra','evBat','evBounce'].forEach(id=>beforeEvents[id]=document.getElementById(id).value);
+  ['evSave','evTog'].forEach(id=>beforeEvents[id]=document.getElementById(id).checked);
   simState=countsFromBoard(BOARDS[+simBoard.value]);renderSimCounts();
   ['evWolf','evPoison','evHunt','evDream','evKnight','evExtra','evBat','evBounce'].forEach(id=>document.getElementById(id).value='');
   ['evSave','evTog'].forEach(id=>document.getElementById(id).checked=false);
-  document.getElementById('simResult').style.display='none';
+  hideSimResult();showStatus('已重置本局，可撤销');
+  setUndo('撤销重置',()=>{simState=before;renderSimCounts();Object.entries(beforeEvents).forEach(([id,v])=>{const el=document.getElementById(id);if(typeof v==='boolean')el.checked=v;else el.value=v;});});
 };
-simState=countsFromBoard(BOARDS[0]);renderSimCounts();
+simState=countsFromBoard(BOARDS[0]);renderSimCounts();updateSimEvents();
 
 /* ============ 底部导航 ============ */
 function switchSec(name){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.getElementById('sec-'+name).classList.add('active');
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.sec===name));
+  const meta=document.getElementById('railMeta');if(meta)meta.textContent=SECTION_META[name]||'';
+  document.querySelectorAll('#nav button').forEach(b=>{
+    const on=b.dataset.sec===name;
+    b.classList.toggle('on',on);
+    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
   window.scrollTo({top:0});
 }
 document.getElementById('nav').addEventListener('click',e=>{
@@ -1619,10 +1986,27 @@ document.getElementById('nav').addEventListener('click',e=>{
 });
 
 /* ============ PWA ============ */
+let installPrompt=null;
+const instTip=document.getElementById('instTip');
+function offerInstall(){
+  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone||!installPrompt)return;
+  instTip.textContent='已可离线使用 · 点此安装到主屏幕';instTip.hidden=false;
+  requestAnimationFrame(()=>instTip.classList.add('show'));
+  setTimeout(()=>instTip.classList.remove('show'),5000);
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;offerInstall();});
+instTip.addEventListener('click',async()=>{
+  if(!installPrompt)return;
+  installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;instTip.classList.remove('show');showStatus('已处理安装提示');
+});
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('sw.js').then(()=>{
-      setTimeout(()=>{const t=document.getElementById('instTip');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);},1200);
+      if(!window.matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){
+        instTip.textContent='已可离线使用';instTip.hidden=false;
+        setTimeout(()=>instTip.classList.add('show'),1200);
+        setTimeout(()=>instTip.classList.remove('show'),4700);
+      }
     }).catch(()=>{});
   });
 }
