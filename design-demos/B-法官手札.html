@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方向B · 法官手札 The Ledger — 狼人杀法官台重设计</title>
+<style>
+/* ============ 方向B · 法官手札 ============
+   理念：法官台 = 一册案卷档案。米白档案纸、藏蓝墨水、朱红印章。
+   白天强光下也读得清；结算 = 盖章，签名物件是朱红「胜」印。
+   form 来自内容：法官本来就是记录者，台词是卷宗条目，胜负是结论章。 */
+:root{
+  --paper:#f3efe3; --paper2:#e9e3d2; --card:#fbf8ef;
+  --ink:#22314f; --ink-soft:#5a6478; --rule:#c9c2ac;
+  --seal:#b93a2b; --seal-soft:rgba(185,58,43,.12);
+  --good:#2f6b4f; --wolf:#8f2f2f;
+  --serif:Georgia,"Songti SC","SimSun",serif;
+  --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d9d4c4;color:var(--ink);font-family:var(--sans);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px}
+.demo-head{max-width:430px;text-align:center;margin-bottom:22px}
+.demo-head .tag{font-size:11px;letter-spacing:.35em;color:var(--seal)}
+.demo-head h1{font-family:var(--serif);font-size:26px;font-weight:600;margin:6px 0 8px;color:var(--ink)}
+.demo-head p{font-size:13px;color:#5a5648;line-height:1.7}
+
+.phone{width:390px;height:844px;border-radius:44px;border:1px solid rgba(0,0,0,.25);overflow:hidden;position:relative;box-shadow:0 40px 120px rgba(40,35,20,.45),0 0 0 8px rgba(34,49,79,.85);background:var(--paper)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+
+/* 纸纹 */
+.paper-bg{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(34,49,79,.05) 31px,rgba(34,49,79,.05) 32px)}
+
+/* ============ 屏1 · 夜卷宗 ============ */
+.doc{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.doc-head{padding:56px 26px 14px;border-bottom:2px solid var(--ink);position:relative}
+.doc-kicker{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.28em;color:var(--ink-soft);margin-bottom:10px}
+.doc-title{font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:.08em}
+.doc-sub{font-size:12px;color:var(--ink-soft);margin-top:6px;letter-spacing:.05em}
+/* 时序轨道：卷宗页眉的刻度 */
+.rail{display:flex;align-items:center;gap:0;padding:16px 26px 12px}
+.rail-node{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);flex:none;position:relative;transition:background .35s var(--ease)}
+.rail-node.done{background:var(--ink)}
+.rail-node.now{background:var(--seal);border-color:var(--seal);transform:scale(1.35)}
+.rail-node.now::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--seal);animation:ping 1.6s infinite}
+@keyframes ping{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.rail-line{flex:1;height:2px;background:var(--rule);position:relative}
+.rail-line i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .6s var(--ease)}
+
+.entry{flex:1;overflow-y:auto;padding:6px 26px 20px}
+.entry-item{border-bottom:1px dashed var(--rule);padding:14px 2px;display:flex;gap:14px;opacity:.45;transition:opacity .4s}
+.entry-item.now{opacity:1}
+.entry-item.future{opacity:.28}
+.entry-idx{font-family:var(--serif);font-size:12px;color:var(--seal);letter-spacing:.1em;padding-top:5px;flex:none;width:56px;text-align:right}
+.entry-body .er{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.12em;margin-bottom:7px}
+.entry-body .es{font-size:15px;line-height:1.95;color:#33405c}
+.entry-item.now .es{color:var(--ink)}
+.entry-note{margin-top:8px;font-size:12px;color:var(--ink-soft);background:var(--paper2);border-left:3px solid var(--seal);padding:7px 10px;line-height:1.7}
+
+.doc-foot{padding:12px 22px 30px;border-top:2px solid var(--ink);display:flex;gap:12px;background:var(--paper)}
+.foot-btn{flex:1;padding:15px;border-radius:2px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.3em;text-indent:.3em;cursor:pointer;transition:background .2s,transform .1s}
+.foot-btn:active{transform:scale(.98)}
+.foot-btn.solid{background:var(--ink);color:var(--paper)}
+.foot-btn:disabled{opacity:.3}
+
+/* ============ 屏2 · 板子目录 ============ */
+.page2{position:relative;flex:1;overflow-y:auto;padding:56px 22px 110px}
+.idx-head{border-bottom:3px double var(--ink);padding-bottom:12px;margin-bottom:6px}
+.idx-head h2{font-family:var(--serif);font-size:23px;letter-spacing:.15em}
+.idx-head .sub{font-size:11.5px;color:var(--ink-soft);margin-top:5px;letter-spacing:.1em}
+.idx-row{display:flex;gap:14px;padding:15px 6px;border-bottom:1px solid var(--rule);cursor:pointer;transition:background .2s;align-items:baseline}
+.idx-row:hover{background:var(--seal-soft)}
+.idx-row:active{background:rgba(185,58,43,.2)}
+.idx-no{font-family:var(--serif);font-size:12.5px;color:var(--seal);width:34px;flex:none;font-variant-numeric:tabular-nums}
+.idx-main{flex:1}
+.idx-n{font-family:var(--serif);font-size:16.5px;font-weight:700;letter-spacing:.04em}
+.idx-cfg{font-size:11.5px;color:var(--ink-soft);margin-top:5px;line-height:1.65}
+.idx-d{font-size:11px;color:var(--seal);letter-spacing:.15em;flex:none}
+
+/* ============ 屏3 · 结案盖章 ============ */
+.page3{position:relative;flex:1;overflow-y:auto;padding:56px 24px 110px}
+.tally{border:2px solid var(--ink);background:var(--card);padding:6px 16px;margin-bottom:24px}
+.tally-row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--rule);padding:13px 2px}
+.tally-row:last-child{border-bottom:none}
+.tally-name{font-family:var(--serif);font-size:15px;letter-spacing:.25em;display:flex;align-items:center;gap:9px}
+.tally-name .sw{width:10px;height:10px;flex:none}
+.tally-ctl{display:flex;align-items:center;gap:13px}
+.tally-ctl button{width:32px;height:32px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:16px;cursor:pointer;border-radius:2px;transition:background .15s,transform .1s}
+.tally-ctl button:hover{background:var(--paper2)}
+.tally-ctl button:active{transform:scale(.88)}
+.tally-num{font-family:var(--serif);font-size:34px;font-weight:700;width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.tally-num.bump{animation:nb .4s var(--ease)}
+@keyframes nb{40%{transform:scale(1.18)}}
+
+.stamp-zone{min-height:220px;display:flex;align-items:center;justify-content:center;position:relative}
+.stamp-btn{padding:15px 42px;border:2px solid var(--seal);color:var(--seal);background:transparent;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.4em;text-indent:.4em;cursor:pointer;border-radius:2px;transition:background .2s,transform .1s}
+.stamp-btn:hover{background:var(--seal-soft)}
+.stamp-btn:active{transform:scale(.97)}
+.stamp{display:none;text-align:center}
+.stamp.show{display:block;animation:stamped .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamped{from{transform:scale(2.4) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+.stamp .seal{width:132px;height:132px;margin:0 auto;border:5px solid var(--seal);border-radius:50%;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);position:relative;box-shadow:inset 0 0 0 2px rgba(185,58,43,.35)}
+.stamp .seal::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.25),transparent 55%)}
+.stamp .seal span{font-family:var(--serif);font-size:52px;font-weight:700;color:var(--seal);letter-spacing:.05em}
+.stamp .verdict{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.2em;margin-top:18px;color:var(--ink)}
+.stamp .detail{font-size:12px;color:var(--ink-soft);margin-top:9px;letter-spacing:.05em;line-height:1.8}
+.stamp .undo{margin-top:14px;font-size:12px;color:var(--seal);background:none;border:none;border-bottom:1px dashed var(--seal);cursor:pointer;padding:2px 4px;font-family:var(--sans)}
+
+/* tabbar：书签 */
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:76px;display:flex;z-index:10;background:var(--paper);border-top:2px solid var(--ink);padding-bottom:14px}
+.tabbar button{flex:1;background:none;border:none;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--serif);font-size:12px;letter-spacing:.3em;text-indent:.3em;cursor:pointer;position:relative;transition:color .25s}
+.tabbar button.on{color:var(--seal);font-weight:700}
+.tabbar button.on::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:26px;height:3px;background:var(--seal)}
+
+@media(max-width:440px){ body{padding:0;background:var(--paper)} .demo-head{display:none} .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;border:none;box-shadow:none} }
+</style>
+</head>
+<body>
+<div class="demo-head">
+  <div class="tag">Direction B</div>
+  <h1>法官手札 · The Ledger</h1>
+  <p>一册案卷：档案纸与藏蓝墨，台词是卷宗条目，进度是页眉刻度，胜负结算 = 盖一枚朱红印。白天强光下照样清楚。</p>
+</div>
+
+<div class="phone">
+  <!-- 屏1 夜卷宗 -->
+  <div class="screen on" id="s1">
+    <div class="paper-bg"></div>
+    <div class="doc">
+      <div class="doc-head">
+        <div class="doc-kicker"><span>第一夜 · 卷宗</span><span>预女猎守 · 12人</span></div>
+        <div class="doc-title" id="docTitle">守 卫</div>
+        <div class="doc-sub" id="docStep">第 2 / 6 条</div>
+      </div>
+      <div class="rail" id="rail"></div>
+      <div class="entry" id="entryList"></div>
+      <div class="doc-foot">
+        <button class="foot-btn" id="prevBtn">上一条</button>
+        <button class="foot-btn solid" id="nextBtn2">下一条</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 屏2 目录 -->
+  <div class="screen page2" id="s2">
+    <div class="paper-bg"></div>
+    <div class="idx-head"><h2>板子目录</h2><div class="sub">共 85 副 · 按难度归档 · 点击立卷开夜</div></div>
+    <div id="idxList"></div>
+  </div>
+
+  <!-- 屏3 结案 -->
+  <div class="screen page3" id="s3">
+    <div class="paper-bg"></div>
+    <div class="idx-head"><h2>结案 · 存活清点</h2><div class="sub">增减人数，盖章定论</div></div>
+    <div style="height:18px"></div>
+    <div class="tally" id="tally"></div>
+    <div class="stamp-zone">
+      <button class="stamp-btn" id="stampBtn">盖 章 结 案</button>
+      <div class="stamp" id="stamp">
+        <div class="seal"><span id="sealChar">胜</span></div>
+        <div class="verdict" id="verdictTxt">好人胜利</div>
+        <div class="detail" id="detailTxt"></div>
+        <button class="undo" id="undoBtn">收回印章</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <button class="on" data-s="s1">夜卷</button>
+    <button data-s="s2">目录</button>
+    <button data-s="s3">结案</button>
+  </div>
+</div>
+
+<script>
+/* ===== 卷宗条目（真实台词） ===== */
+const STEPS=[
+ {r:"天 黑",s:"天黑请闭眼。",n:""},
+ {r:"守 卫",s:"守卫请睁眼，请选择你今晚要守护的玩家，不能连续两晚守护同一个人。守卫请闭眼。",n:"不能连续两晚守护同一人"},
+ {r:"狼 人",s:"狼人请睁眼，请互相确认队友，请选择今晚要刀的玩家。狼人请确认，今晚要击杀的是这名玩家吗？狼人请闭眼。",n:""},
+ {r:"女 巫",s:"女巫请睁眼，今晚这名玩家被刀了，你要使用解药救他吗？你要使用毒药毒死一名玩家吗？一晚只能使用一瓶药。",n:"一晚只能用一瓶药"},
+ {r:"预 言 家",s:"预言家请睁眼，请选择你今晚要查验的玩家。这个玩家的身份是【好人/狼人】，预言家请闭眼。",n:"大拇指向上=好人，向下=狼人"},
+ {r:"天 亮",s:"天亮了，所有人请睁眼。",n:""},
+];
+let si=1;
+const rail=document.getElementById('rail'),entryList=document.getElementById('entryList');
+function renderDoc(){
+  rail.innerHTML=STEPS.map((_,i)=>i?`<div class="rail-line"><i style="--p:${i<=si?1:0}"></i></div><div class="rail-node ${i<si?'done':i===si?'now':''}"></div>`:`<div class="rail-node ${i<si?'done':i===si?'now':''}"></div>`).join('');
+  entryList.innerHTML=STEPS.map((st,i)=>`
+    <div class="entry-item ${i<si?'':'done'} ${i===si?'now':''} ${i>si?'future':''}">
+      <div class="entry-idx">第${['一','二','三','四','五','六'][i]}条</div>
+      <div class="entry-body">
+        <div class="er">${st.r}</div>
+        <div class="es">${st.s}</div>
+        ${i===si&&st.n?`<div class="entry-note">${st.n}</div>`:''}
+      </div>
+    </div>`).join('');
+  document.getElementById('docTitle').textContent=STEPS[si].r;
+  document.getElementById('docStep').textContent=`第 ${si+1} / ${STEPS.length} 条`;
+  document.getElementById('prevBtn').disabled=si===0;
+  document.getElementById('nextBtn2').disabled=si===STEPS.length-1;
+  const now=entryList.querySelector('.entry-item.now');
+  if(now)now.scrollIntoView({behavior:'smooth',block:'center'});
+}
+document.getElementById('nextBtn2').onclick=()=>{if(si<STEPS.length-1){si++;renderDoc();}};
+document.getElementById('prevBtn').onclick=()=>{if(si>0){si--;renderDoc();}};
+renderDoc();
+
+/* ===== 目录 ===== */
+const BOARDS=[
+ {n:"预女猎守标准板",d:"难度 一",cfg:"4民 + 预言家、女巫、猎人、守卫 + 4普狼"},
+ {n:"预女猎白标准板",d:"难度 一",cfg:"4民 + 预言家、女巫、猎人、白痴 + 4普狼"},
+ {n:"狼王标准板",d:"难度 二",cfg:"4民 + 预言家、女巫、猎人、守卫 + 3普狼 + 狼王"},
+ {n:"血月猎魔板",d:"难度 三",cfg:"4民 + 预言家、女巫、猎人、猎魔人 + 3普狼 + 血月使徒"},
+ {n:"混血儿板",d:"难度 二",cfg:"4民 + 预言家、女巫、猎人、守卫 + 4普狼 + 混血儿"},
+ {n:"吸血鬼娱乐板",d:"难度 三",cfg:"4民 + 预言家、女巫、猎人、守卫 + 3普狼 + 吸血鬼"},
+ {n:"魔术师娱乐板",d:"难度 三",cfg:"4民 + 预言家、女巫、猎人、魔术师 + 4普狼"},
+];
+document.getElementById('idxList').innerHTML=BOARDS.map((b,i)=>`
+ <div class="idx-row">
+   <div class="idx-no">${String(i+1).padStart(2,'0')}</div>
+   <div class="idx-main"><div class="idx-n">${b.n}</div><div class="idx-cfg">${b.cfg}</div></div>
+   <div class="idx-d">${b.d}</div>
+ </div>`).join('');
+
+/* ===== 结案 ===== */
+const CAMP=[{k:'god',n:'神 职',c:'#22314f',v:4},{k:'civ',n:'平 民',c:'#2f6b4f',v:4},{k:'wolf',n:'狼 人',c:'#8f2f2f',v:4}];
+document.getElementById('tally').innerHTML=CAMP.map(m=>`
+ <div class="tally-row">
+   <div class="tally-name"><span class="sw" style="background:${m.c}"></span>${m.n}</div>
+   <div class="tally-ctl"><button data-k="${m.k}" data-d="-1">−</button><div class="tally-num" id="n-${m.k}">${m.v}</div><button data-k="${m.k}" data-d="1">＋</button></div>
+ </div>`).join('');
+const state={god:4,civ:4,wolf:4};
+document.querySelectorAll('.tally-ctl button').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k;
+  state[k]=Math.max(0,Math.min(9,state[k]+ +b.dataset.d));
+  const el=document.getElementById('n-'+k);el.textContent=state[k];
+  el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');
+  document.getElementById('stamp').classList.remove('show');
+  document.getElementById('stampBtn').style.display='';
+});
+document.getElementById('stampBtn').onclick=()=>{
+  const good=state.god+state.civ;
+  let ch,vt,dt;
+  if(state.wolf===0){ch='胜';vt='好人胜利';dt=`狼人全灭 · 神 ${state.god} / 民 ${state.civ} 存活`;}
+  else if(state.wolf>=good){ch='狼';vt='狼人绑票';dt=`狼 ${state.wolf} ≥ 好人 ${good} · 票数不可翻盘`;}
+  else if(state.god===0){ch='狼';vt='屠神达成';dt='神职全灭 · 屠边规则狼人胜';}
+  else if(state.civ===0){ch='狼';vt='屠民达成';dt='平民全灭 · 屠边规则狼人胜';}
+  else {ch='续';vt='游戏继续';dt=`神 ${state.god} · 民 ${state.civ} · 狼 ${state.wolf} · 胜负未分`;}
+  document.getElementById('sealChar').textContent=ch;
+  document.getElementById('verdictTxt').textContent=vt;
+  document.getElementById('detailTxt').textContent=dt;
+  document.getElementById('stampBtn').style.display='none';
+  document.getElementById('stamp').classList.add('show');
+};
+document.getElementById('undoBtn').onclick=()=>{
+  document.getElementById('stamp').classList.remove('show');
+  document.getElementById('stampBtn').style.display='';
+};
+
+/* ===== 导航 ===== */
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));
+});
+</script>
+</body>
+</html>

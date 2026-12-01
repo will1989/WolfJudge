@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方向C · 圆桌席 The Ring — 狼人杀法官台重设计</title>
+<style>
+/* ============ 方向C · 圆桌席 ============
+   理念：法官台 = 一张十二人圆桌的操控台。签名物件是常驻的座位环，
+   点座位即标记状态（出局/警长/翻牌）。夜间台词在环心浮现，
+   结算直接读环上的存活数 —— 不用另开一屏手输人数。
+   form 来自内容：狼人杀本来就是围坐的十二个人，环就是这局本身。 */
+:root{
+  --g0:#0c0d0f; --g1:#15171a; --g2:#1e2126; --g3:#2a2e35;
+  --txt:#eaecef; --sub:#8b919c; --line:rgba(255,255,255,.09);
+  --acc:#5ce1a0;            /* 单一强调色：只表示"进行中/存活" */
+  --acc-dim:rgba(92,225,160,.14);
+  --dead:#4a4f58;           /* 出局 = 熄灭，不用红，红留给狼 */
+  --wolf:#ff5c5c;
+  --gold:#f0b429;
+  --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --d1:.14s; --d2:.26s; --d3:.4s;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#08090a;color:var(--txt);font-family:var(--sans);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px}
+.demo-head{max-width:440px;text-align:center;margin-bottom:22px}
+.demo-head .tag{font-size:11px;letter-spacing:.35em;color:var(--acc)}
+.demo-head h1{font-size:25px;font-weight:650;margin:7px 0 8px;letter-spacing:.02em}
+.demo-head p{font-size:13px;color:var(--sub);line-height:1.75}
+
+.phone{width:390px;height:844px;border-radius:44px;border:1px solid rgba(255,255,255,.13);overflow:hidden;position:relative;box-shadow:0 40px 120px rgba(0,0,0,.8),0 0 0 8px #101215;background:var(--g0)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+
+/* ============ 屏1 · 夜环 ============ */
+.ring-ui{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden;
+  background:radial-gradient(78% 55% at 50% 34%,#1b1f26 0%,var(--g0) 68%)}
+.ring-top{display:flex;align-items:center;justify-content:space-between;padding:52px 24px 0}
+.rt-board{font-size:12.5px;color:var(--sub);letter-spacing:.05em}
+.rt-night{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sub)}
+.rt-night b{color:var(--txt);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.nstepper{display:flex;gap:2px}
+.nstepper button{width:26px;height:26px;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:8px;font-size:14px;cursor:pointer;transition:background var(--d1),transform .09s}
+.nstepper button:hover{background:var(--g2)}
+.nstepper button:active{transform:scale(.9)}
+.nstepper button:disabled{opacity:.28;cursor:default}
+
+/* 环 */
+.ring-stage{position:relative;height:330px;flex:none;margin-top:2px}
+.ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:288px;height:288px}
+.seat{position:absolute;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--g3);background:var(--g1);
+  color:var(--txt);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform var(--d2) var(--ease),background var(--d2),border-color var(--d2),opacity var(--d2),color var(--d2)}
+.seat:active{transform:translate(-50%,-50%) scale(.88)!important}
+.seat.dead{background:transparent;border-color:var(--dead);color:var(--dead);opacity:.55}
+.seat.dead::after{content:'';position:absolute;width:19px;height:1.5px;background:var(--dead);transform:rotate(-45deg);border-radius:2px}
+.seat.sheriff{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,180,41,.16),inset 0 0 12px rgba(240,180,41,.14);color:var(--gold)}
+.seat.wolf{border-color:var(--wolf);background:rgba(255,92,92,.14);color:var(--wolf)}
+.seat.active-role{border-color:var(--acc);background:var(--acc-dim);color:var(--acc);
+  box-shadow:0 0 0 4px rgba(92,225,160,.1);animation:seatPulse 2s infinite var(--ease)}
+@keyframes seatPulse{0%,100%{box-shadow:0 0 0 4px rgba(92,225,160,.1)}50%{box-shadow:0 0 0 8px rgba(92,225,160,.05)}}
+
+/* 环心 */
+.ring-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:172px;height:172px;border-radius:50%;
+  background:radial-gradient(circle at 50% 38%,#191d23,#0e1013 72%);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 18px;gap:5px}
+.rc-label{font-size:10px;letter-spacing:.28em;color:var(--acc);text-indent:.28em}
+.rc-role{font-size:21px;font-weight:650;letter-spacing:.1em}
+.rc-live{font-size:11px;color:var(--sub);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.rc-live b{color:var(--txt);font-size:13px}
+
+/* 台词条 */
+.scriptbar{margin:2px 18px 0;padding:17px 18px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid var(--line);min-height:98px}
+.scriptbar .st{font-size:10px;letter-spacing:.26em;color:var(--sub);margin-bottom:9px;text-indent:.26em}
+.scriptbar .sb{font-size:15.5px;line-height:1.85;color:#f3f5f7;font-weight:400}
+.scriptbar.swap .sb{animation:swapIn var(--d3) var(--ease)}
+@keyframes swapIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.scriptbar .sn{margin-top:9px;font-size:11.5px;color:var(--gold);line-height:1.6}
+
+/* 步骤点 */
+.dots{display:flex;justify-content:center;gap:6px;padding:14px 0 4px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--g3);transition:width var(--d3) var(--ease),background var(--d3)}
+.dots i.done{background:#4e545e}
+.dots i.now{width:20px;border-radius:3px;background:var(--acc)}
+
+.big-act{padding:12px 18px 30px;display:flex;gap:10px}
+.ba{flex:1;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--g2);color:var(--txt);font-size:15px;font-weight:600;cursor:pointer;
+  transition:transform .09s var(--ease),background var(--d1)}
+.ba:active{transform:scale(.975)}
+.ba:hover{background:var(--g3)}
+.ba:disabled{opacity:.3;cursor:default;transform:none}
+.ba.pri{flex:2;background:var(--acc);border-color:var(--acc);color:#082018}
+.ba.pri:hover{background:#71e8b0}
+
+/* ============ 屏2 · 板子 ============ */
+.page2{overflow-y:auto;padding:52px 18px 108px;background:var(--g0)}
+.p2h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.p2h h2{font-size:22px;font-weight:650;letter-spacing:.02em}
+.p2h span{font-size:11.5px;color:var(--sub)}
+.p2sub{font-size:12px;color:var(--sub);margin-bottom:16px}
+/* 分段筛选 */
+.segbar{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px}
+.segbar::-webkit-scrollbar{display:none}
+.segbar button{flex:none;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:12.5px;cursor:pointer;white-space:nowrap;transition:background var(--d1),color var(--d1),border-color var(--d1)}
+.segbar button.on{background:var(--acc);border-color:var(--acc);color:#082018;font-weight:600}
+.brow{border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin-bottom:9px;background:var(--g1);cursor:pointer;transition:border-color var(--d2),transform var(--d1) var(--ease)}
+.brow:active{transform:scale(.99)}
+.brow:hover{border-color:rgba(92,225,160,.35)}
+.brow .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.brow .n{font-size:15px;font-weight:600}
+.brow .d{font-size:11px;color:var(--gold);flex:none}
+.brow .cfg{font-size:11.5px;color:var(--sub);margin-top:7px;line-height:1.65}
+.brow .bar{display:flex;height:4px;border-radius:2px;overflow:hidden;margin-top:11px;background:var(--g3)}
+.brow .bar i{display:block}
+.brow .meta{display:flex;gap:12px;margin-top:8px;font-size:10.5px;color:var(--sub)}
+.brow .meta em{font-style:normal;display:flex;align-items:center;gap:4px}
+.brow .meta .dt{width:6px;height:6px;border-radius:50%}
+
+/* ============ 屏3 · 结算（读环） ============ */
+.page3{overflow-y:auto;padding:52px 18px 108px;background:var(--g0)}
+.mini-ring{position:relative;width:196px;height:196px;margin:6px auto 4px}
+.mini-seat{position:absolute;width:24px;height:24px;border-radius:50%;border:1px solid var(--g3);background:var(--g1);font-size:10px;color:var(--sub);display:flex;align-items:center;justify-content:center;cursor:pointer;font-variant-numeric:tabular-nums;transition:all var(--d2) var(--ease)}
+.mini-seat.dead{background:transparent;border-color:var(--dead);color:var(--dead);opacity:.5}
+.mini-seat.dead::after{content:'';position:absolute;width:12px;height:1.5px;background:var(--dead);transform:rotate(-45deg)}
+.mini-seat.wolf{border-color:var(--wolf);color:var(--wolf);background:rgba(255,92,92,.12)}
+.mini-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:104px;height:104px;border-radius:50%;border:1px solid var(--line);background:var(--g1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mini-core .k{font-size:9.5px;letter-spacing:.2em;color:var(--sub)}
+.mini-core .v{font-size:27px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
+.mini-core .v.good{color:var(--acc)} .mini-core .v.wolfc{color:var(--wolf)}
+.live-line{display:flex;justify-content:center;gap:18px;font-size:11.5px;color:var(--sub);margin-bottom:18px;font-variant-numeric:tabular-nums}
+.live-line b{color:var(--txt);font-size:13px}
+
+.ev-card{border:1px solid var(--line);border-radius:14px;background:var(--g1);padding:4px 15px;margin-bottom:12px}
+.ev-row{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ev-row:last-child{border-bottom:none}
+.ev-row .lb{font-size:13px;font-weight:600;flex:none;width:100%;margin-bottom:2px}
+.ev-row .lb small{font-weight:400;color:var(--sub);font-size:11px;margin-left:6px}
+.ev-row select{flex:1;min-width:0;background:var(--g2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:9px 10px;font-size:13px;font-family:var(--sans);cursor:pointer}
+.ev-row.hidden-row{display:none}
+.verdict{margin-top:4px;border-radius:16px;padding:22px 18px;text-align:center;border:1px solid var(--line);background:var(--g1)}
+.verdict.show{animation:vIn var(--d3) var(--ease) both}
+@keyframes vIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.verdict .vh{font-size:22px;font-weight:680;letter-spacing:.04em}
+.verdict.win-good .vh{color:var(--acc)} .verdict.win-wolf .vh{color:var(--wolf)} .verdict.win-cont .vh{color:var(--txt)}
+.verdict .vd{font-size:12px;color:var(--sub);margin-top:9px;line-height:1.8}
+
+/* tabbar */
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:76px;display:flex;z-index:20;background:rgba(12,13,15,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:14px}
+.tabbar button{flex:1;background:none;border:none;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;letter-spacing:.1em;cursor:pointer;transition:color var(--d2)}
+.tabbar button svg{width:20px;height:20px;transition:transform var(--d3) var(--ease)}
+.tabbar button.on{color:var(--acc)}
+.tabbar button.on svg{transform:translateY(-2px) scale(1.1)}
+.tabbar button:active svg{transform:scale(.86)}
+
+@media(max-width:440px){ body{padding:0;background:var(--g0)} .demo-head{display:none} .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;border:none;box-shadow:none} }
+</style>
+</head>
+<body>
+<div class="demo-head">
+  <div class="tag">Direction C</div>
+  <h1>圆桌席 · The Ring</h1>
+  <p>签名物件是一圈常驻的十二座位：点座位就标记出局/警长/翻狼。台词在环心浮现，结算直接读环上的人数——不用再手输一遍。</p>
+</div>
+
+<div class="phone">
+  <!-- 屏1 夜环 -->
+  <div class="screen on" id="s1">
+    <div class="ring-ui">
+      <div class="ring-top">
+        <div class="rt-board" id="boardName">预女猎守标准板</div>
+        <div class="rt-night">第 <b id="nNum">1</b> 夜
+          <span class="nstepper"><button id="nMinus">−</button><button id="nPlus">＋</button></span>
+        </div>
+      </div>
+      <div class="ring-stage">
+        <div class="ring" id="ring"></div>
+        <div class="ring-core">
+          <div class="rc-label">NOW</div>
+          <div class="rc-role" id="coreRole">守卫</div>
+          <div class="rc-live">存活 <b id="coreLive">12</b> / 12</div>
+        </div>
+      </div>
+      <div class="scriptbar" id="scriptbar">
+        <div class="st">台 词</div>
+        <div class="sb" id="scriptText">守卫请睁眼，请选择你今晚要守护的玩家，不能连续两晚守护同一个人。守卫请闭眼。</div>
+        <div class="sn" id="scriptNote">不能连续两晚守护同一人</div>
+      </div>
+      <div class="dots" id="dots"></div>
+      <div class="big-act">
+        <button class="ba" id="prevStep">上一步</button>
+        <button class="ba pri" id="nextStep">下一步 · 狼人</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 屏2 板子 -->
+  <div class="screen page2" id="s2">
+    <div class="p2h"><h2>板子</h2><span id="bCount">85 副</span></div>
+    <div class="p2sub">选一副，环会自动排好十二个座位</div>
+    <div class="segbar" id="segbar"></div>
+    <div id="bList"></div>
+  </div>
+
+  <!-- 屏3 结算 -->
+  <div class="screen page3" id="s3">
+    <div class="p2h"><h2>结算</h2><span>点座位标记，人数自动算</span></div>
+    <div style="height:12px"></div>
+    <div class="mini-ring" id="miniRing"></div>
+    <div class="live-line" id="liveLine"></div>
+    <div class="ev-card" id="evCard"></div>
+    <button class="ba pri" id="settleBtn" style="width:100%;margin-bottom:12px">结 算 今 夜</button>
+    <div id="vZone"></div>
+  </div>
+
+  <div class="tabbar">
+    <button class="on" data-s="s1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="3.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="16" r="1.6" fill="currentColor" stroke="none"/><circle cx="6" cy="16" r="1.6" fill="currentColor" stroke="none"/></svg>夜</button>
+    <button data-s="s2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>板</button>
+    <button data-s="s3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19h16M7 19V9M12 19V5M17 19v-7"/></svg>算</button>
+  </div>
+</div>
+
+<script>
+/* ========= 座位状态（单一事实源，两屏共用） ========= */
+const SEATS=Array.from({length:12},(_,i)=>({no:i+1,state:'alive'}));
+/* state: alive | dead | sheriff | wolf(翻牌) */
+function liveCount(){return SEATS.filter(s=>s.state!=='dead').length;}
+function wolfCount(){return SEATS.filter(s=>s.state==='wolf').length;}
+
+/* ========= 环渲染 ========= */
+function ringPos(el,i,n,r){
+  const a=(i/n)*Math.PI*2-Math.PI/2;
+  el.style.left=(50+Math.cos(a)*r)+'%';
+  el.style.top=(50+Math.sin(a)*r)+'%';
+  el.style.transform='translate(-50%,-50%)';
+}
+const ring=document.getElementById('ring');
+SEATS.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='seat'; b.textContent=s.no; b.dataset.i=i;
+  ringPos(b,i,12,44);
+  b.onclick=()=>cycle(i);
+  ring.appendChild(b);
+});
+function cycle(i){
+  const order=['alive','dead','sheriff','wolf'];
+  const cur=order.indexOf(SEATS[i].state);
+  SEATS[i].state=order[(cur+1)%order.length];
+  renderRing();
+}
+function renderRing(){
+  [...ring.children].forEach((b,i)=>{
+    const s=SEATS[i];
+    b.className='seat'+(s.state!=='alive'?' '+s.state:'')+(i===activeSeat?' active-role':'');
+  });
+  document.getElementById('coreLive').textContent=liveCount();
+  renderMini();
+}
+
+/* ========= 结算：读环 ========= */
+const miniRing=document.getElementById('miniRing');
+SEATS.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='mini-seat';b.textContent=s.no;
+  ringPos(b,i,12,40);
+  b.onclick=()=>cycle(i);
+  miniRing.appendChild(b);
+});
+const core=document.createElement('div');
+core.className='mini-core';core.id='miniCore';
+miniRing.appendChild(core);
+const EVROWS=[
+ {lb:'狼刀目标',need:['女巫'],html:`<select id="ev1"><option value="">无</option><option>神职</option><option>平民</option></select>`},
+ {lb:'女巫解药 <small>救回被刀者</small>',need:['女巫'],html:`<select id="ev2"><option value="">未用</option><option>用了解药</option></select>`},
+ {lb:'女巫毒药',need:['女巫'],html:`<select id="ev3"><option value="">未用</option><option>毒死神职</option><option>毒死平民</option></select>`},
+ {lb:'守卫守护',need:['守卫'],html:`<select id="ev4"><option value="">未守</option><option>守住神职</option><option>守住平民</option></select>`},
+ {lb:'猎人开枪',need:['猎人'],html:`<select id="ev5"><option value="">未开</option><option>带走神职</option><option>带走平民</option><option>带走狼人</option></select>`},
+];
+document.getElementById('evCard').innerHTML=EVROWS.map(r=>`<div class="ev-row" data-need="${r.need.join(',')}"><div class="lb">${r.lb}</div>${r.html}</div>`).join('');
+function renderMini(){
+  [...miniRing.querySelectorAll('.mini-seat')].forEach((b,i)=>{
+    b.className='mini-seat'+(SEATS[i].state==='dead'?' dead':SEATS[i].state==='wolf'?' wolf':'');
+  });
+  const lv=liveCount(),wf=wolfCount();
+  /* 这里用"翻牌狼人数 vs 未翻好人"做演示；正式版读阵营归属 */
+  const good=Math.max(0,lv-wf);
+  core.innerHTML=`<div class="k">存活</div><div class="v ${wf>=good&&wf>0?'wolfc':'good'}">${lv}</div>`;
+  document.getElementById('liveLine').innerHTML=
+    `<span>好人 <b>${good}</b></span><span>狼人 <b>${wf}</b></span><span>出局 <b>${12-lv}</b></span>`;
+}
+document.getElementById('settleBtn').onclick=()=>{
+  const lv=liveCount(),wf=wolfCount(),good=Math.max(0,lv-wf);
+  let cls,vh,vd;
+  if(wf===0){cls='win-good';vh='好人胜利';vd='狼人全灭 · 好人 '+good+' 人存活';}
+  else if(wf>=good){cls='win-wolf';vh='狼人绑票';vd='狼 '+wf+' ≥ 好人 '+good+' · 白天票数已不可翻盘';}
+  else{cls='win-cont';vh='游戏继续';vd='好人 '+good+' · 狼 '+wf+' · 胜负未分，进入下一夜';}
+  const z=document.getElementById('vZone');
+  z.innerHTML=`<div class="verdict ${cls} show"><div class="vh">${vh}</div><div class="vd">${vd}</div></div>`;
+};
+/* ========= 夜间流程 ========= */
+const STEPS=[
+ {r:"天黑",role:"守卫",s:"天黑请闭眼。",n:"",seat:null},
+ {r:"守卫",role:"守卫",s:"守卫请睁眼，请选择你今晚要守护的玩家，不能连续两晚守护同一个人。守卫请闭眼。",n:"不能连续两晚守护同一人",seat:null},
+ {r:"狼人",role:"狼人",s:"狼人请睁眼，请互相确认队友，请选择今晚要刀的玩家。狼人请确认，今晚要击杀的是这名玩家吗？狼人请闭眼。",n:"点座位可直接标出今晚刀口",seat:'wolf'},
+ {r:"女巫",role:"女巫",s:"女巫请睁眼，今晚这名玩家被刀了，你要使用解药救他吗？你要使用毒药毒死一名玩家吗？一晚只能使用一瓶药。",n:"一晚只能用一瓶药",seat:null},
+ {r:"预言家",role:"预言家",s:"预言家请睁眼，请选择你今晚要查验的玩家。这个玩家的身份是【好人/狼人】，预言家请闭眼。",n:"大拇指向上=好人，向下=狼人",seat:null},
+ {r:"天亮",role:"天亮了",s:"天亮了，所有人请睁眼。",n:"宣布死讯前，先确认猎人/白痴状态",seat:null},
+];
+let si=1,activeSeat=null;
+const scriptbar=document.getElementById('scriptbar');
+function renderStep(){
+  const st=STEPS[si];
+  document.getElementById('coreRole').textContent=st.role;
+  document.getElementById('scriptText').textContent=st.s;
+  const note=document.getElementById('scriptNote');
+  note.textContent=st.n; note.style.display=st.n?'':'none';
+  scriptbar.classList.remove('swap');void scriptbar.offsetWidth;scriptbar.classList.add('swap');
+  document.getElementById('dots').innerHTML=STEPS.map((_,i)=>`<i class="${i<si?'done':i===si?'now':''}"></i>`).join('');
+  document.getElementById('prevStep').disabled=si===0;
+  const nx=document.getElementById('nextStep');
+  nx.disabled=si===STEPS.length-1;
+  nx.textContent=si===STEPS.length-1?'已是最后一步':'下一步 · '+STEPS[si+1].r;
+  activeSeat=null; renderRing();
+}
+document.getElementById('nextStep').onclick=()=>{if(si<STEPS.length-1){si++;renderStep();}};
+document.getElementById('prevStep').onclick=()=>{if(si>0){si--;renderStep();}};
+let curNight=1;
+const nNum=document.getElementById('nNum'),nMinus=document.getElementById('nMinus');
+function syncNight(){nNum.textContent=curNight;nMinus.disabled=curNight<=1;}
+nMinus.onclick=()=>{if(curNight>1){curNight--;syncNight();}};
+document.getElementById('nPlus').onclick=()=>{curNight++;syncNight();};
+syncNight();renderStep();
+
+/* ========= 板子 ========= */
+const BOARDS=[
+ {n:"预女猎守标准板",d:"难度 一",cfg:"4民 + 预言家、女巫、猎人、守卫 + 4普狼",g:4,c:4,w:4,t:0,cat:"标准"},
+ {n:"预女猎白标准板",d:"难度 一",cfg:"4民 + 预言家、女巫、猎人、白痴 + 4普狼",g:4,c:4,w:4,t:0,cat:"标准"},
+ {n:"狼王标准板",d:"难度 二",cfg:"4民 + 预言家、女巫、猎人、守卫 + 3普狼 + 狼王",g:4,c:4,w:4,t:0,cat:"标准"},
+ {n:"血月猎魔板",d:"难度 三",cfg:"4民 + 预言家、女巫、猎人、猎魔人 + 3普狼 + 血月使徒",g:4,c:4,w:4,t:0,cat:"进阶"},
+ {n:"混血儿板",d:"难度 二",cfg:"4民 + 预言家、女巫、猎人、守卫 + 4普狼 + 混血儿",g:4,c:4,w:4,t:1,cat:"第三方"},
+ {n:"吸血鬼娱乐板",d:"难度 三",cfg:"4民 + 预言家、女巫、猎人、守卫 + 3普狼 + 吸血鬼",g:4,c:4,w:3,t:1,cat:"第三方"},
+ {n:"魔术师娱乐板",d:"难度 三",cfg:"4民 + 预言家、女巫、猎人、魔术师 + 4普狼",g:4,c:4,w:4,t:0,cat:"娱乐"},
+ {n:"千面人变体板",d:"难度 三",cfg:"4民 + 预言家、女巫、猎人、守卫 + 2普狼 + 狼王 + 千面人",g:4,c:4,w:4,t:0,cat:"进阶"},
+];
+const CATS=['全部','标准','进阶','第三方','娱乐'];
+let curCat='全部';
+document.getElementById('segbar').innerHTML=CATS.map(c=>`<button class="${c==='全部'?'on':''}" data-c="${c}">${c}</button>`).join('');
+document.querySelectorAll('.segbar button').forEach(b=>b.onclick=()=>{
+  curCat=b.dataset.c;
+  document.querySelectorAll('.segbar button').forEach(x=>x.classList.toggle('on',x===b));
+  renderBoards();
+});
+function renderBoards(){
+  const list=BOARDS.filter(b=>curCat==='全部'||b.cat===curCat);
+  document.getElementById('bCount').textContent=list.length+' / 85 副';
+  document.getElementById('bList').innerHTML=list.map(b=>{
+    const tot=b.g+b.c+b.w+b.t;
+    return `<div class="brow">
+      <div class="t"><div class="n">${b.n}</div><div class="d">${b.d}</div></div>
+      <div class="cfg">${b.cfg}</div>
+      <div class="bar">
+        <i style="width:${b.g/tot*100}%;background:#6f8fd8"></i>
+        <i style="width:${b.c/tot*100}%;background:#7fae8a"></i>
+        <i style="width:${b.w/tot*100}%;background:#d86f6f"></i>
+        ${b.t?`<i style="width:${b.t/tot*100}%;background:#b48fd8"></i>`:''}
+      </div>
+      <div class="meta">
+        <em><span class="dt" style="background:#6f8fd8"></span>神 ${b.g}</em>
+        <em><span class="dt" style="background:#7fae8a"></span>民 ${b.c}</em>
+        <em><span class="dt" style="background:#d86f6f"></span>狼 ${b.w}</em>
+        ${b.t?`<em><span class="dt" style="background:#b48fd8"></span>三 ${b.t}</em>`:''}
+      </div>
+    </div>`}).join('');
+}
+renderBoards();
+
+renderRing();
+document.getElementById('boardName').onclick=()=>document.querySelector('.tabbar button[data-s="s2"]').click();
+
+/* ========= 导航 ========= */
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));
+});
+</script>
+</body>
+</html>
