@@ -1,4 +1,4 @@
-const CACHE = 'wolf-guide-v2';
+const CACHE = 'wolf-guide-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {
