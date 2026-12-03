@@ -137,6 +137,12 @@ main{padding:14px 12px}
 .term-card h3{font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .term-card .df{margin-top:6px;font-size:13.5px;color:var(--sub);line-height:1.75}
 .term-card .df b{color:var(--gold)}
+.term-card .gest-img{display:block;width:100%;max-width:420px;margin:10px auto 2px;border-radius:10px;border:1px solid var(--line);background:var(--bg2)}
+.term-card .gest-cap{font-size:11.5px;color:var(--sub);text-align:center;margin-top:4px;line-height:1.5}
+#toTop{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.18);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity var(--d2) var(--ease),transform var(--d2) var(--ease),visibility var(--d2)}
+#toTop.show{opacity:1;visibility:visible;transform:translateY(0)}
+#toTop:active{transform:scale(.9)}
+#toTop svg{width:22px;height:22px}
 
 .timer-display{font-family:var(--serif);font-size:52px;font-weight:700;text-align:center;letter-spacing:2px;margin:8px 0;font-variant-numeric:tabular-nums}
 .timer-display.ring{color:var(--wolf);animation:flash .5s steps(2) infinite}
@@ -474,6 +480,7 @@ section.empty{text-align:center;color:var(--sub);padding:40px 20px;font-size:14p
   <button data-sec="sim"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>模拟</button>
   <button data-sec="info"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><circle cx="12" cy="16.8" r=".6" fill="currentColor" stroke="none"/></svg></span>FAQ</button>
 </nav>
+<button id="toTop" aria-label="回到顶部" title="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <script>
 /* ============ 数据：角色 ============ */
@@ -1015,29 +1022,29 @@ const TERMS=[
   ]},
  {cat:"狼人夜间手语（面杀手势）",items:[
    {t:"数字手势（通用）｜1–12报号",d:"夜里报座位号全用手指：1–5伸对应指；6＝拇指+小指（🤙），7＝拇指食指中指捏一起（捏七），8＝伸拇指食指像『八』，9＝食指勾起（勾九），10＝握拳（零），11/12＝先握拳再向下比1/2。口诀『捏七撇八勾九』。狼刀/毒/查杀时精准指认目标用。"},
-   {t:"预言家手势｜OK / 眼睛",d:"拇指食指圈成OK、或形似眼睛放在眼前——代表『预言家』身份。狼队夜里指某玩家比这个，等于告诉队友『这人是预言家』或『我要悍跳预言家』。"},
-   {t:"女巫手势｜搅药",d:"一手握拳当药罐、另一手食指转动搅药（或单手捣药状）——代表『女巫』。狼队指人比这个＝『这人是女巫，可悍跳/刀/毒』。"},
-   {t:"猎人 / 骑士手势｜枪",d:"拇指、食指、中指比出一把枪（第三神通用）——代表『猎人/骑士』。狼队指人比枪＝『这人是猎人/骑士，抗推后会被带』。"},
-   {t:"守卫 / 守墓人手势｜盾",d:"张开手，食指中指并拢、无名指小指并拢（或双臂胸前交叉成盾）——代表『守卫/第四神』。狼队指人比盾＝『这人是守卫/守墓人』。"},
-   {t:"白痴手势｜太阳穴转圈",d:"手指在太阳穴旁绕圈（装傻状）——代表『白痴（愚者）』。"},
+   {t:"预言家手势｜OK / 眼睛",d:"拇指食指圈成OK、或形似眼睛放在眼前——代表『预言家』身份。狼队夜里指某玩家比这个，等于告诉队友『这人是预言家』或『我要悍跳预言家』。",img:"assets/gestures/01-prophet.jpg",cap:"申屠讲堂实拍：OK 手势（牌面眼睛）"},
+   {t:"女巫手势｜搅药",d:"一手握拳当药罐、另一手食指转动搅药（或单手捣药状）——代表『女巫』。狼队指人比这个＝『这人是女巫，可悍跳/刀/毒』。",img:"assets/gestures/02-witch.jpg",cap:"申屠讲堂实拍：一手药罐、一手搅药棒"},
+   {t:"猎人 / 骑士手势｜枪",d:"拇指、食指、中指比出一把枪（第三神通用）——代表『猎人/骑士』。狼队指人比枪＝『这人是猎人/骑士，抗推后会被带』。",img:"assets/gestures/03-hunter.jpg",cap:"申屠讲堂实拍：手枪状（枪牌）"},
+   {t:"守卫 / 守墓人手势｜盾",d:"张开手，食指中指并拢、无名指小指并拢（或双臂胸前交叉成盾）——代表『守卫/第四神』。狼队指人比盾＝『这人是守卫/守墓人』。",img:"assets/gestures/05-guard.jpg",cap:"申屠讲堂实拍：守卫牌面手势"},
+   {t:"白痴手势｜太阳穴转圈",d:"手指在太阳穴旁绕圈（装傻状）——代表『白痴（愚者）』。",img:"assets/gestures/04-idiot.jpg",cap:"申屠讲堂实拍：手指点脑袋"},
    {t:"平民 / 羊驼手势｜平",d:"横着大拇指走平、或手掌平摊（表现『平』字）——代表『平民/羊驼』。狼队指人比平＝『这人是普通村民，可扛推』。"},
-   {t:"狼人手势｜狼爪",d:"单手五指微曲比狼爪——代表『狼人』。狼队互认队友、上帝回复查杀都用狼爪。"},
+   {t:"狼人手势｜狼爪",d:"单手五指微曲比狼爪——代表『狼人』。狼队互认队友、上帝回复查杀都用狼爪。",img:"assets/gestures/11-chasha.jpg",cap:"申屠讲堂实拍：五指张开狼爪（查杀）"},
    {t:"特殊狼手势｜头顶狼爪",d:"在头顶上方单手比狼爪——代表狼王/白狼王等特殊狼（狼中之王），区别于普通狼爪。"},
-   {t:"丘比特手势｜射箭",d:"一手比『耶』另一手指横在中间模仿射箭（或双手比心）——代表『丘比特』。狼队指人比箭＝『这人是丘比特/连了链子』。"},
-   {t:"盗贼手势｜双反转（双手翻掌）",d:"双手抬到胸前，两手掌心一内一外（一只掌心朝自己＝旁人看到手背、另一只掌心朝外＝旁人看到掌心），然后两只手腕交替翻转、来回切换这个朝向，像把两张牌翻来翻去——这就是『双手反转交替』，模仿盗贼牌面上那两只手/两张牌的意象（另一常见比法：双手反向拼成一个长方形，像牌框）。代表『盗贼』：狼队夜里比这个＝『我是盗贼、拿了狼牌』，之后再用对应身份手势告诉队友自己埋掉的那张是什么身份；埋的是平民则摊手耸肩即可。各家村规略有差异，开局前与上帝确认。"},
+   {t:"丘比特手势｜射箭",d:"一手比『耶』另一手指横在中间模仿射箭（或双手比心）——代表『丘比特』。狼队指人比箭＝『这人是丘比特/连了链子』。",img:"assets/gestures/06-cupid.jpg",cap:"申屠讲堂实拍：小弓箭"},
+   {t:"盗贼手势｜双反转（双手翻掌）",d:"双手抬到胸前，两手掌心一内一外（一只掌心朝自己＝旁人看到手背、另一只掌心朝外＝旁人看到掌心），然后两只手腕交替翻转、来回切换这个朝向，像把两张牌翻来翻去——这就是『双手反转交替』，模仿盗贼牌面上那两只手/两张牌的意象（另一常见比法：双手反向拼成一个长方形，像牌框）。代表『盗贼』：狼队夜里比这个＝『我是盗贼、拿了狼牌』，之后再用对应身份手势告诉队友自己埋掉的那张是什么身份；埋的是平民则摊手耸肩即可。各家村规略有差异，开局前与上帝确认。",img:"assets/gestures/07-thief.jpg",cap:"申屠讲堂实拍：双手示意（牌面两只手）"},
    {t:"长老手势｜摸胡子",d:"手假装摸胡子——代表『长老』。"},
    {t:"禁言长老手势｜嘘",d:"食指放嘴唇（嘘）——代表『禁言长老』。"},
    {t:"上帝回复手势｜👍 / 👎",d:"夜间上帝给睁眼角色的判定：预言家查验👍＝好人（金水），👎或狼爪＝狼人（查杀）；猎人/狼王看到👍＝若白天死可开枪，👎＝被毒不能开枪；询问是否用药👍/👎＝是/否。注意猎人看到👍只代表『死能开枪』，不代表今晚已死。"},
-   {t:"悍跳手势｜手掌上抬",d:"手掌平摊向上抬（像穿衣服）——表示『我要悍跳/上警某神』，其后跟身份手势指明跳什么（悍跳预言家/女巫/猎人…）。"},
-   {t:"冲锋手势｜握拳前伸",d:"单手握拳往前伸——表示站边悍跳狼、带队冲票打压真预言家。"},
+   {t:"悍跳手势｜手掌上抬",d:"手掌平摊向上抬（像穿衣服）——表示『我要悍跳/上警某神』，其后跟身份手势指明跳什么（悍跳预言家/女巫/猎人…）。",img:"assets/gestures/08-fakejump.jpg",cap:"申屠讲堂实拍：号码+悍跳动作（3号悍跳）"},
+   {t:"冲锋手势｜握拳前伸",d:"单手握拳往前伸——表示站边悍跳狼、带队冲票打压真预言家。",img:"assets/gestures/09-chongpiao.jpg",cap:"申屠讲堂实拍：冲票（双手前推）"},
    {t:"倒钩手势｜小指勾",d:"单手小指勾起（拉钩状）——表示准备倒钩（站边真预言家卖队友）。"},
-   {t:"自爆手势｜开花",d:"手掌捏紧再张开（像开花/爆炸）——表示准备自爆；可指自己或指队友示意时机与位置。"},
+   {t:"自爆手势｜开花",d:"手掌捏紧再张开（像开花/爆炸）——表示准备自爆；可指自己或指队友示意时机与位置。",img:"assets/gestures/13-explode.jpg",cap:"申屠讲堂实拍：握拳张开（自爆）"},
    {t:"空刀手势｜叉 + 刀",d:"身前比✕再比刀——表示今晚不刀人（空刀）。"},
    {t:"自刀手势｜划脖",d:"手作刀状在脖颈横划——表示狼队自刀（刀自己人骗女巫解药）。"},
    {t:"抗推 / 扛推手势｜前推",d:"手掌向外前推＋玩家号码——表示白天要扛推/抗推某人出局。"},
    {t:"上警手势｜上指",d:"手指向上指＝上警，向下指＝警下不上警。"},
-   {t:"金水 / 解药手势｜拇指上",d:"大拇指向上——预言家验到好人（金水）、女巫表示用解药、猎人可开枪，均用此。"},
-   {t:"查杀 / 毒药手势｜拇指下",d:"大拇指向下——预言家验到狼人（查杀）、女巫表示用毒药、猎人被毒不能开枪，均用此。"},
+   {t:"金水 / 解药手势｜拇指上",d:"大拇指向上——预言家验到好人（金水）、女巫表示用解药、猎人可开枪，均用此。",img:"assets/gestures/10-goldwater.jpg",cap:"申屠讲堂实拍：竖大拇指（金水/银水/解药）"},
+   {t:"查杀 / 毒药手势｜拇指下",d:"大拇指向下——预言家验到狼人（查杀）、女巫表示用毒药、猎人被毒不能开枪，均用此。",img:"assets/gestures/12-poison.jpg",cap:"申屠讲堂实拍：大拇指向下（开毒/查杀）"},
    {t:"拍刀手势｜虚拍桌",d:"单手虚拍桌面——表示拍刀（狼队亮牌速胜结算）。"},
    {t:"潜水手势｜下滑",d:"手掌平上下滑——表示要藏好（潜水）。"},
    {t:"投票手势｜指头",d:"手指自己的头（『头』谐音『投』）——表示投票。"},
@@ -1060,7 +1067,7 @@ function renderTerms(){
     const items=g.items.filter(it=>!q||(it.t+it.d).toLowerCase().includes(q));
     if(!items.length)return;
     html+=`<div class="term-cat">${g.cat}</div>`;
-    html+=items.map(it=>`<div class="term-card"><h3>${it.t}</h3><div class="df">${it.d}</div></div>`).join('');
+    html+=items.map(it=>`<div class="term-card"><h3>${it.t}</h3><div class="df">${it.d}</div>${it.img?`<img class="gest-img" src="${it.img}" alt="${it.t}手势示意图" loading="lazy">`:''}${it.cap?`<div class="gest-cap">${it.cap}</div>`:''}</div>`).join('');
   });
   termList.innerHTML=html||'<section class="empty">没有匹配的术语，换个关键词试试～</section>';
 }
@@ -1920,6 +1927,14 @@ function switchSec(name){
 document.getElementById('nav').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;switchSec(b.dataset.sec);
 });
+
+/* ============ 回到顶部（所有页面通用） ============ */
+(function(){
+  const btn=document.getElementById('toTop');if(!btn)return;
+  const onScroll=()=>btn.classList.toggle('show',window.scrollY>300);
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  btn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+})();
 
 /* ============ 深浅色切换（默认深色，手动选择后持久化） ============ */
 (function(){
